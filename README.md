@@ -1,65 +1,80 @@
-# Purple Team Lab — Web Login Brute Force: Attack & Detection
+# 🔴🔵 Purple Team Lab
 
-A collaborative Purple Team project pairing offensive and defensive security. The
-red side runs real attacks against a deliberately vulnerable web app in an isolated
-lab; the blue side detects and investigates them in Wazuh. Each scenario ends with a
-joint write-up covering the attack, the logs it produced, the detection rules, and
-what was caught versus missed.
+A hands-on Purple Team collaboration: **Red Team attacks → Blue Team detects → we document and map everything to MITRE ATT&CK.**
 
-## Team
+The goal is a repeatable workflow where every web attack has a matching, tested detection — built in an isolated lab and shared openly as portfolio-grade work for both sides.
+
+---
+
+## 👥 Team
 
 | Role | Member | Focus |
-| --- | --- | --- |
-| Red Team | Islam Abugoukh (AbuGoukh) | Attack execution (Burp Suite), attack timeline |
-| Blue Team | Renan Souza | Log collection, Wazuh detection rules, investigation |
+|------|--------|-------|
+| 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Attack execution, exploitation, MITRE ATT&CK mapping |
+| 🔵 Blue Team | *TBD — recruiting* | Detection engineering, Wazuh/SIEM rules, tuning |
 
-## Lab architecture
+---
 
-- **Attacker:** Kali Linux + Burp Suite
-- **Target:** Ubuntu Server VM running DVWA on Apache + MariaDB + PHP
-- **Network:** isolated host-only network (`192.168.56.0/24`), no internet exposure
-- **Detection:** Wazuh (manager + agent), SIEM/XDR monitoring and custom rules
+## 🏗️ Lab Architecture
 
 ```
-[ Kali / Burp ]  --attacks-->  [ Ubuntu + DVWA ]  --logs-->  [ Wazuh Manager ]
-      red side                    isolated target              blue side
+┌─────────────────┐        isolated host-only network        ┌──────────────────────┐
+│   Kali Linux    │  ───────────────────────────────────►   │  Ubuntu Server (VM)  │
+│   (Attacker)    │            192.168.56.0/24               │  DVWA target + Wazuh │
+│  Burp / tools   │  ◄───────────────────────────────────   │  agent (logs → SIEM) │
+└─────────────────┘                                          └──────────────────────┘
 ```
 
-## Scenarios
+- **Attacker:** Kali Linux (Red Team)
+- **Target:** Ubuntu Server running DVWA (Damn Vulnerable Web Application)
+- **Detection:** Wazuh agent on the target shipping logs to the Wazuh manager (Blue Team)
+- **Network:** Fully isolated — no exposure to the public internet
+
+---
+
+## 🗺️ Scenario Roadmap
+
+We work through these **one scenario at a time**: Red executes the attack, Blue builds and tunes the detection, then we document the result together.
 
 | # | Scenario | MITRE ATT&CK | Status |
-| --- | --- | --- | --- |
-| 1 | Web login brute force | T1110 (T1110.001) | In progress |
-| 2 | SQL injection | T1190 | Planned |
-| 3 | Cross-Site Scripting (XSS) | T1059.007 | Planned |
+|---|----------|--------------|--------|
+| 1 | Login Brute Force | `T1110` – Brute Force | 🟢 Active |
+| 2 | SQL Injection | `T1190` – Exploit Public-Facing Application | ⚪ Planned |
+| 3 | Cross-Site Scripting (XSS) | `T1059.007` – JavaScript | ⚪ Planned |
+| 4 | Broken Access Control / IDOR | `T1068` – Exploitation for Privilege Escalation | ⚪ Planned |
+| 5 | Authentication Bypass | `T1078` – Valid Accounts | ⚪ Planned |
+| 6 | CSRF | *(no clean ATT&CK mapping — discussion point)* | ⚪ Planned |
+| 7 | SSRF | `T1190` + internal movement | ⚪ Planned |
 
-## Methodology
+> We start with scenarios 1–3 (clearest to detect) to build the workflow, then move to the harder ones once the process is solid.
 
-1. **Setup** — identical target in each lab; confirm logs reach Wazuh.
-2. **Attack** — run the scenario in stages, recording the exact timestamp of each stage.
-3. **Detection** — write custom Wazuh rules per stage and investigate the incident.
-4. **Validation** — replay the attack to confirm the rules fire.
-5. **Documentation** — publish a joint write-up mapped to MITRE ATT&CK.
+---
 
-## Repository structure
+## 🔄 Workflow (per scenario)
+
+1. **Attack** — Red Team runs the exploit against DVWA and records the steps.
+2. **Detect** — Blue Team writes a Wazuh detection rule for the attack's signature.
+3. **Test** — Red re-runs the attack; Blue confirms the alert fires (and tunes for false positives).
+4. **Map** — Tie the detection to its MITRE ATT&CK technique.
+5. **Document** — Save the attack notes, the rule, and the result in the repo.
+
+---
+
+## 📁 Repo Structure
 
 ```
 purple-team-lab/
-├── README.md          # this file
-├── runs/              # per-attack logs and timeline (runs/YYYY-MM-DD/)
-├── rules/             # Wazuh custom decoders and detection rules
-└── docs/              # scenario write-ups
+├── runs/        # attack logs & evidence, per scenario
+├── rules/       # Wazuh detection rules (local_rules.xml, etc.)
+├── docs/        # setup guides, write-ups, MITRE mappings
+└── README.md
 ```
 
-## Ground rules
+---
 
-- Attacks target only our own lab systems, never real or third-party systems.
-- Targets stay on an isolated network, never exposed to the internet.
-- No remote access between machines; configs and logs are shared through this repo.
-- All shared scripts and configs are reviewed before they run.
+## 📏 Ground Rules
 
-## Disclaimer
-
-This project is for education and skills development in a controlled, isolated
-environment. DVWA is intentionally vulnerable and must never be deployed on a public
-or internet-facing server.
+- **Isolated only** — all testing stays inside the host-only lab network. No real targets, ever.
+- **Document as we go** — every scenario gets its attack notes + detection rule committed.
+- **Share credit** — it's a joint project; both sides are credited in write-ups.
+- **Reset clean** — target VM has a clean snapshot we restore between scenarios.
