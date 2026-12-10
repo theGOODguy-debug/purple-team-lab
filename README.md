@@ -2,61 +2,63 @@
 
 A hands-on Purple Team collaboration: **Red Team attacks → Blue Team detects → we document and map everything to MITRE ATT&CK.**
 
-The goal is a repeatable workflow where every web attack has a matching, tested detection — built in an isolated lab and shared openly as portfolio-grade work for both sides.
+Each web attack gets a matching, tested detection — built in an isolated lab and shared openly as portfolio-grade work. Detections are **tool-agnostic**: each Blue Team member uses the SIEM they're strongest in, so the same attack ends up detected across multiple tools.
 
 ---
 
 ## 👥 Team
 
-| Role | Member | Focus |
-|------|--------|-------|
-| 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Attack execution, exploitation, MITRE ATT&CK mapping |
-| 🔵 Blue Team | *TBD — recruiting* | Detection engineering, Wazuh/SIEM rules, tuning |
+| Role | Member | Tool | Owns |
+|------|--------|------|------|
+| 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Kali / Burp | All attacks + ATT&CK mapping |
+| 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 |
+| 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 |
+| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | TBD (own choice) | Scenario 3 |
+
+*More Blue Team partners joining — scenarios 4–7 open.*
 
 ---
 
 ## 🏗️ Lab Architecture
 
 ```
-┌─────────────────┐        isolated host-only network        ┌──────────────────────┐
-│   Kali Linux    │  ───────────────────────────────────►   │  Ubuntu Server (VM)  │
-│   (Attacker)    │            192.168.56.0/24               │  DVWA target + Wazuh │
-│  Burp / tools   │  ◄───────────────────────────────────   │  agent (logs → SIEM) │
-└─────────────────┘                                          └──────────────────────┘
+┌─────────────────┐     isolated host-only network      ┌──────────────────────┐
+│   Kali Linux    │  ──────────────────────────────►   │  Ubuntu Server (VM)  │
+│   (Attacker)    │          192.168.56.0/24            │  DVWA target + agent │
+│  Burp / tools   │  ◄──────────────────────────────   │   logs → each SIEM   │
+└─────────────────┘                                     └──────────────────────┘
 ```
 
 - **Attacker:** Kali Linux (Red Team)
-- **Target:** Ubuntu Server running DVWA (Damn Vulnerable Web Application)
-- **Detection:** Wazuh agent on the target shipping logs to the Wazuh manager (Blue Team)
-- **Network:** Fully isolated — no exposure to the public internet
+- **Target:** Ubuntu Server running DVWA (Apache + MariaDB + PHP)
+- **Detection:** each Blue Team member ingests the target's logs into their own SIEM
+- **Network:** isolated host-only; logs reach remote partners over an encrypted VPN (Tailscale)
 
 ---
 
 ## 🗺️ Scenario Roadmap
 
-We work through these **one scenario at a time**: Red executes the attack, Blue builds and tunes the detection, then we document the result together.
+Each scenario: Red executes the attack, the owner builds & tunes the detection in their tool, then we document it together.
 
-| # | Scenario | MITRE ATT&CK | Status |
-|---|----------|--------------|--------|
-| 1 | Login Brute Force | `T1110` – Brute Force | 🟢 Active |
-| 2 | SQL Injection | `T1190` – Exploit Public-Facing Application | ⚪ Planned |
-| 3 | Cross-Site Scripting (XSS) | `T1059.007` – JavaScript | ⚪ Planned |
-| 4 | Broken Access Control / IDOR | `T1068` – Exploitation for Privilege Escalation | ⚪ Planned |
-| 5 | Authentication Bypass | `T1078` – Valid Accounts | ⚪ Planned |
-| 6 | CSRF | *(no clean ATT&CK mapping — discussion point)* | ⚪ Planned |
-| 7 | SSRF | `T1190` + internal movement | ⚪ Planned |
-
-> We start with scenarios 1–3 (clearest to detect) to build the workflow, then move to the harder ones once the process is solid.
+| # | Scenario | MITRE ATT&CK | Owner | Tool | Status |
+|---|----------|--------------|-------|------|--------|
+| 1 | Login Brute Force | `T1110` | akrmrdnnn | Wazuh + Snort | 🟢 Active |
+| 2 | SQL Injection | `T1190` | fai | Splunk / Sentinel | 🟢 Active |
+| 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | TBD | 🟢 Active |
+| 4 | Broken Access Control / IDOR | `T1068` | *open* | — | ⚪ Planned |
+| 5 | Authentication Bypass | `T1078` | *open* | — | ⚪ Planned |
+| 6 | CSRF | *no clean mapping* | *open* | — | ⚪ Planned |
+| 7 | SSRF | `T1190` + internal | *open* | — | ⚪ Planned |
 
 ---
 
 ## 🔄 Workflow (per scenario)
 
-1. **Attack** — Red Team runs the exploit against DVWA and records the steps.
-2. **Detect** — Blue Team writes a Wazuh detection rule for the attack's signature.
-3. **Test** — Red re-runs the attack; Blue confirms the alert fires (and tunes for false positives).
-4. **Map** — Tie the detection to its MITRE ATT&CK technique.
-5. **Document** — Save the attack notes, the rule, and the result in the repo.
+1. **Attack** — Red Team runs the exploit against DVWA and records the steps + logs.
+2. **Detect** — the scenario owner writes a detection rule in their SIEM.
+3. **Test** — Red re-runs the attack; owner confirms the alert fires and tunes it.
+4. **Map** — tie the detection to its MITRE ATT&CK technique.
+5. **Document** — commit the attack notes, the rule, and the result.
 
 ---
 
@@ -64,9 +66,12 @@ We work through these **one scenario at a time**: Red executes the attack, Blue 
 
 ```
 purple-team-lab/
-├── runs/        # attack logs & evidence, per scenario
-├── rules/       # Wazuh detection rules (local_rules.xml, etc.)
-├── docs/        # setup guides, write-ups, MITRE mappings
+├── scenario-01-bruteforce/     # akrmrdnnn — Wazuh + Snort
+│   ├── attack/                 # Red Team notes & logs
+│   └── detection/              # rules + results
+├── scenario-02-sqli/           # fai — Splunk / Sentinel
+├── scenario-03-xss/            # ctkqiang
+├── docs/                       # setup guides, MITRE mappings
 └── README.md
 ```
 
@@ -75,6 +80,7 @@ purple-team-lab/
 ## 📏 Ground Rules
 
 - **Isolated only** — all testing stays inside the host-only lab network. No real targets, ever.
+- **Your tool, your call** — each member uses the SIEM they prefer; detections map to the same ATT&CK techniques.
 - **Document as we go** — every scenario gets its attack notes + detection rule committed.
-- **Share credit** — it's a joint project; both sides are credited in write-ups.
-- **Reset clean** — target VM has a clean snapshot we restore between scenarios.
+- **Shared credit** — joint project; every member is credited in the write-ups.
+- **Clean reset** — target VM has a clean snapshot we restore between scenarios.
