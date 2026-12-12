@@ -13,7 +13,7 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Kali / Burp | All attacks + ATT&CK mapping |
 | 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 |
 | 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 |
-| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | TBD (own choice) | Scenario 3 |
+| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + Suricata | Scenario 3 |
 
 *More Blue Team partners joining — scenarios 4–7 open.*
 
@@ -44,7 +44,7 @@ Each scenario: Red executes the attack, the owner builds & tunes the detection i
 |---|----------|--------------|-------|------|--------|
 | 1 | Login Brute Force | `T1110` | akrmrdnnn | Wazuh + Snort | 🟢 Active |
 | 2 | SQL Injection | `T1190` | fai | Splunk / Sentinel | 🟢 Active |
-| 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | TBD | 🟢 Active |
+| 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | Wazuh + Suricata | 🟢 Active |
 | 4 | Broken Access Control / IDOR | `T1068` | *open* | — | ⚪ Planned |
 | 5 | Authentication Bypass | `T1078` | *open* | — | ⚪ Planned |
 | 6 | CSRF | *no clean mapping* | *open* | — | ⚪ Planned |
@@ -70,7 +70,7 @@ purple-team-lab/
 │   ├── attack/                 # Red Team notes & logs
 │   └── detection/              # rules + results
 ├── scenario-02-sqli/           # fai — Splunk / Sentinel
-├── scenario-03-xss/            # ctkqiang
+├── scenario-03-xss/            # ctkqiang — Wazuh + Suricata
 ├── docs/                       # setup guides, MITRE mappings
 └── README.md
 ```
