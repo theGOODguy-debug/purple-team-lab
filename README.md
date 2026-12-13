@@ -47,7 +47,7 @@ Each scenario: Red executes the attack, the owner builds & tunes the detection i
 | 2 | SQL Injection | `T1190` | fai | Splunk / Sentinel | 🟢 Active |
 | 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | Wazuh + Suricata | 🟢 Active |
 | 4 | Broken Access Control (path traversal + forced browsing) | `T1190` + `T1595.003` | Dhevasri | Wazuh | 🟢 Active |
-| 5 | Authentication Bypass | `T1078` | *open* | — | ⚪ Planned |
+| 5 | Authentication — Weak Session IDs (session prediction / hijack) | `T1539` + `T1550.004` | *open* | — | 🟢 Active |
 | 6 | CSRF | *no clean mapping* | *open* | — | ⚪ Planned |
 | 7 | SSRF | `T1190` + internal | *open* | — | ⚪ Planned |
 
@@ -73,6 +73,7 @@ purple-team-lab/
 ├── scenario-02-sqli/           # fai — Splunk / Sentinel
 ├── scenario-03-xss/            # ctkqiang — Wazuh + Suricata
 ├── scenario-04-broken-access-control/  # Dhevasri — Wazuh
+├── scenario-05-authentication/ # Weak Session IDs — owner open
 ├── docs/                       # setup guides, MITRE mappings
 └── README.md
 ```
