@@ -11,11 +11,11 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | Role | Member | Tool | Owns |
 |------|--------|------|------|
 | 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Kali / Burp | All attacks + ATT&CK mapping |
-| 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 |
-| 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 |
-| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + Suricata | Scenario 3 |
-| 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02) | Wazuh | Scenario 4 |
-| 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 |
+| 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 — Brute Force |
+| 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 — SQL Injection |
+| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + Suricata | Scenario 3 — XSS |
+| 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02) | Wazuh | Scenario 4 — Broken Access Control |
+| 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 — Authentication (Weak Session IDs) |
 
 *More Blue Team partners joining — scenarios 6–7 open.*
 
