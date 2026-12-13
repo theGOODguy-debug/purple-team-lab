@@ -1,6 +1,7 @@
 # Scenario 05 — Authentication / Weak Session IDs: Detection (Wazuh)
 
-Two signals to correlate from the Apache access log (plus session/cookie telemetry where available).
+**Owner: Renan ([ti-renan-security](https://github.com/ti-renan-security)) — Blue Team.**
+Build the Wazuh rules from the Red Team's sanitized logs (added under `../attack/`). Two signals to correlate from the Apache access log (plus session/cookie telemetry where available).
 
 ## 1. Token harvesting
 Signature: a burst of requests to the weak session-id endpoint from one source IP in a short window.
@@ -16,4 +17,4 @@ Signature: the **same session token used from two different source IPs**, or a s
 ## Hardening note (for the write-up)
 Real fix is server-side: use the framework's CSPRNG-backed session ids, rotate the id on login, and bind the session to additional context. DVWA's low level exists to demonstrate the weakness.
 
-See `../attack/sample-access-sanitized.log` for sample log lines (IPs anonymized).
+Sanitized sample logs will be added by the Red Team under `../attack/` (IPs anonymized).
