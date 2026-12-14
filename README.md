@@ -45,6 +45,8 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 - **Local lifecycle (run from `scenario-03-xss/simulation/`):** `make run` starts the stack, `make status` checks it, `make stop` stops it while keeping data, and `make clean` deletes everything after `YES` confirmation.
 - **Documentation:** [docs/cross_site_scripting.md](docs/cross_site_scripting.md) — architecture, how to run the lab and attack script, Wazuh Discover queries, detection rules, test results, and troubleshooting.
 
+![Scenario 03 XSS alerts in Wazuh Discover](docs/images/poc_xss_wazuh.png)
+
 ---
 
 ## 🗺️ Scenario Roadmap
