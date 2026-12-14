@@ -3,7 +3,7 @@
 **Status:** Wazuh detections and attack coverage implemented ahead of the sanitized logs.
 
 - **Red Team:** AbuGoukh (Kali) — runs the attack and supplies the sanitized logs
-- **Purple Team:** ctkqiang — Wazuh + AWS Athena (SQL)
+- **Purple Team:** ctkqiang — Wazuh (SIEM) + AWS Athena (SQL analysis, not a SIEM)
 - **MITRE ATT&CK:** `T1059.007` (Command and Scripting Interpreter: JavaScript)
 - **Target:** DVWA on Ubuntu (training target only)
 
@@ -22,7 +22,7 @@ Wazuh is the primary detection and response tool for this scenario. Build and tu
 - Cover reflected, DOM, header (User-Agent/Referer), stored-endpoint, and successful (HTTP 200) XSS cases, plus ARTEX/Norma User-Agent markers (`artex-enrich/`, `norma/`) and same-source burst activity.
 - Watch for stored payloads: access logs do not include POST bodies, so Wazuh rule `100250` flags POST submissions to the stored XSS endpoint and child rule `100251` flags ARTEX/Norma submissions. URL payload rules still catch payloads present in the URL.
 - Incident response: Wazuh active response (`custom-xss-ir.py`) records XSS incidents in `/var/ossec/logs/xss-ir.jsonl`, and the native Wazuh Slack integration notifies the IR channel (set the `<hook_url>` in `simulation/wazuh/config/wazuh_cluster/wazuh_manager.conf`).
-- Matching Athena SQL queries for offline `alb_logs` analysis live in `detection/`; full setup, rules, and run steps are in [`docs/cross_site_scripting.md`](../docs/cross_site_scripting.md).
+- Matching Athena SQL queries for offline `alb_logs` analysis live in `detection/`; AWS Athena is a serverless SQL query service over S3, not a SIEM, and is used here only for offline log analysis. Full setup, rules, and run steps are in [`docs/cross_site_scripting.md`](../docs/cross_site_scripting.md).
 
 ![Scenario 03 XSS alerts in Wazuh Discover](../docs/images/poc_xss_wazuh.png)
 

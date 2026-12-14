@@ -2,7 +2,7 @@
 
 - **Owner:** ctkqiang (Purple Team)
 - **MITRE ATT&CK:** `T1059.007` — Command and Scripting Interpreter: JavaScript
-- **Tools:** Wazuh 4.14.8 (primary: XML rules, active response, Slack IR integration) with matching AWS Athena SQL queries
+- **Tools:** Wazuh 4.14.8 (SIEM/detection and response: XML rules, active response, Slack IR integration) and AWS Athena (serverless SQL over S3, **not a SIEM**) for offline ALB-log analysis
 - **Target:** DVWA (Damn Vulnerable Web Application) exposed at `http://localhost:8080`
 - **Status:** Wazuh detections, ARTEX coverage, active response, and Slack IR integration are implemented ahead of the Red Team's sanitized logs; base lab flow was tested end-to-end before cleanup (rules 100210–100251 added afterward, validated statically)
 
@@ -33,7 +33,7 @@ Wazuh indexer 4.14.8  →  wazuh-alerts-*  →  Wazuh Dashboard Discover (https:
 AWS ALB access logs (alb_logs in Athena)  →  scenario-03-xss/detection/*_athena.sql (optional offline SQL)
 ```
 
-**Wazuh-only scope:** no Suricata or other NIDS is used in this scenario. Wazuh handles log decoding, detection rules, active response, and Slack notification. The Athena SQL files are matching offline queries for ALB logs exported to S3.
+**Wazuh-only scope:** no Suricata or other NIDS is used in this scenario. Wazuh handles log decoding, detection rules, active response, and Slack notification. AWS Athena is **not a SIEM** and does not run Wazuh rules; it is a serverless SQL query service over S3 used here only for offline analysis of ALB logs exported to S3.
 
 Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desktop):
 
@@ -54,7 +54,7 @@ Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desk
 | `scenario-03-xss/attack/xss_simple_pentest.rb` | Ruby payload sender covering base, DOM, encoded, header User-Agent/Referer, and stored endpoint POST cases |
 | `scenario-03-xss/detection/xss_detection_wazuh.xml` | Wazuh rules `100200`, `100201`, `100202` |
 | `scenario-03-xss/detection/alb_accesslog_decoder.xml` | Decoder for raw AWS ALB access logs (`srcip`, `id`, `protocol`, `url`, `user_agent`) |
-| `scenario-03-xss/detection/xss_detection_athena.sql` | Athena SQL detection over `alb_logs` (7-day aggregation) |
+| `scenario-03-xss/detection/xss_detection_athena.sql` | Athena SQL query over `alb_logs` for offline analysis (7-day aggregation; not a SIEM) |
 | `scenario-03-xss/detection/xss_detection_wazuh_simple.xml` | Earlier simple XML draft (kept for reference, **not mounted**) |
 | `scenario-03-xss/detection/xss_dom_{athena.sql,wazuh.xml}` | DOM XSS sink detection (rules `100210`, `100211`) |
 | `scenario-03-xss/detection/xss_header_{athena.sql,wazuh.xml}` | Header XSS in User-Agent/Referer (rules `100220`, `100221`) |
@@ -253,9 +253,9 @@ Wazuh's built-in `web-accesslog` decoder handles Apache/Nginx logs but not raw A
 
 It is marked `<type>web-log</type>` so ALB events also pass through rule `31100`.
 
-### 4.3 AWS Athena SQL — `scenario-03-xss/detection/xss_detection_athena.sql`
+### 4.3 AWS Athena SQL (offline analysis, not a SIEM) — `scenario-03-xss/detection/xss_detection_athena.sql`
 
-Run this query inside **AWS Athena** against your ALB logs table `alb_logs` (do not run it in Wazuh). It:
+AWS Athena is a serverless SQL query service over S3, not a SIEM and not part of the Wazuh detection path. Run this query inside **AWS Athena** against your ALB logs table `alb_logs` (do not run it in Wazuh). It:
 
 - double URL-decodes `request_url` and lowercases it
 - filters the last 7 days
