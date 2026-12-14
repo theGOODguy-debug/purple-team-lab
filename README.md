@@ -14,7 +14,7 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 — Brute Force |
 | 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 — SQL Injection |
 | 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + Suricata | Scenario 3 — XSS |
-| 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02) | Wazuh | Scenario 4 — Broken Access Control |
+| 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02), [Meeerow](https://github.com/Meeerow) | Wazuh | Scenario 4 — Broken Access Control |
 | 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 — Authentication (Weak Session IDs) |
 
 *More Blue Team partners joining — scenarios 6–7 open.*
@@ -47,7 +47,7 @@ Each scenario: Red executes the attack, the owner builds & tunes the detection i
 | 1 | Login Brute Force | `T1110` | akrmrdnnn | Wazuh + Snort | 🟢 Active |
 | 2 | SQL Injection | `T1190` | fai | Splunk / Sentinel | 🟢 Active |
 | 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | Wazuh + Suricata | 🟢 Active |
-| 4 | Broken Access Control (path traversal + forced browsing) | `T1190` + `T1595.003` | Dhevasri | Wazuh | 🟢 Active |
+| 4 | Broken Access Control (path traversal + forced browsing) | `T1190` + `T1595.003` | Dhevasri, Meeerow | Wazuh | 🟢 Active |
 | 5 | Authentication — Weak Session IDs (session prediction / hijack) | `T1539` + `T1550.004` | Renan | Wazuh | 🟢 Active |
 | 6 | CSRF | *no clean mapping* | *open* | — | ⚪ Planned |
 | 7 | SSRF | `T1190` + internal | *open* | — | ⚪ Planned |
@@ -73,7 +73,7 @@ purple-team-lab/
 │   └── detection/              # rules + results
 ├── scenario-02-sqli/           # fai — Splunk / Sentinel
 ├── scenario-03-xss/            # ctkqiang — Wazuh + Suricata
-├── scenario-04-broken-access-control/  # Dhevasri — Wazuh
+├── scenario-04-broken-access-control/  # Dhevasri + Meeerow — Wazuh
 ├── scenario-05-authentication/ # Weak Session IDs — owner open
 ├── docs/                       # setup guides, MITRE mappings
 └── README.md
