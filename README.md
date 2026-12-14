@@ -1,8 +1,8 @@
 # 🔴🔵 Purple Team Lab
 
-A hands-on Purple Team collaboration: **Red Team attacks → Blue Team detects → we document and map everything to MITRE ATT&CK.**
+A hands-on Purple Team collaboration: **Red Team attacks → Blue and Purple Teams detect → we document and map everything to MITRE ATT&CK.**
 
-Each web attack gets a matching, tested detection — built in an isolated lab and shared openly as portfolio-grade work. Detections are **tool-agnostic**: each Blue Team member uses the SIEM they're strongest in, so the same attack ends up detected across multiple tools.
+Each web attack gets a matching, tested detection — built in an isolated lab and shared openly as portfolio-grade work. Detections are **tool-agnostic**: each Blue or Purple Team member uses the SIEM they're strongest in, so the same attack ends up detected across multiple tools.
 
 ---
 
@@ -17,7 +17,7 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02), [Meeerow](https://github.com/Meeerow) | Wazuh | Scenario 4 — Broken Access Control |
 | 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 — Authentication (Weak Session IDs) |
 
-*More Blue Team partners joining — scenarios 6–7 open.*
+*More Blue and Purple Team partners joining — scenarios 6–7 open.*
 
 ---
 
@@ -33,11 +33,12 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 
 - **Attacker:** Kali Linux (Red Team)
 - **Target:** Ubuntu Server running DVWA (Apache + MariaDB + PHP)
-- **Detection:** each Blue Team member ingests the target's logs into their own SIEM
+- **Detection:** each Blue or Purple Team member ingests the target's logs into their own SIEM
 - **Network:** isolated host-only; logs reach remote partners over an encrypted VPN (Tailscale)
 
 ### Scenario 3 detection workflow — Wazuh + AWS Athena (SQL)
 
+- **Owner:** 🟣 Purple Team — [ctkqiang](https://github.com/ctkqiang)
 - **Wazuh (temporary local stack):** manager, indexer, and dashboard run locally in Colima via `scenario-03-xss/simulation/docker-compose.wazuh.yml` for testing XSS telemetry. Wazuh native detections stay XML rules; Wazuh does not execute SQL.
 - **AWS Athena (SQL):** logs are exported to S3 and queried with SQL in Athena. SQL detection queries live in `scenario-03-xss/detection/xss_detection_athena.sql` and are run in Athena, not inside Wazuh.
 - **Wazuh (XML):** equivalent Wazuh rules live in `scenario-03-xss/detection/xss_detection_wazuh.xml`, with the ALB access-log decoder in `scenario-03-xss/detection/alb_accesslog_decoder.xml`. Both are mounted read-only into the manager container.
@@ -85,7 +86,7 @@ purple-team-lab/
 │   ├── attack/                 # Red Team notes & logs
 │   └── detection/              # rules + results
 ├── scenario-02-sqli/           # fai — Splunk / Sentinel
-├── scenario-03-xss/            # ctkqiang — Wazuh + AWS Athena (SQL)
+├── scenario-03-xss/            # ctkqiang (Purple Team) — Wazuh + AWS Athena (SQL)
 │   ├── attack/                 # XSS payload script + Red Team notes
 │   ├── detection/              # Wazuh XML rules, ALB decoder, Athena SQL
 │   └── simulation/             # Temporary Wazuh + DVWA lab (Makefile, compose)
