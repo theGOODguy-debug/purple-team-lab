@@ -24,6 +24,8 @@ Wazuh is the primary detection and response tool for this scenario. Build and tu
 - Incident response: Wazuh active response (`custom-xss-ir.py`) records XSS incidents in `/var/ossec/logs/xss-ir.jsonl`, and the native Wazuh Slack integration notifies the IR channel (set the `<hook_url>` in `simulation/wazuh/config/wazuh_cluster/wazuh_manager.conf`).
 - Matching Athena SQL queries for offline `alb_logs` analysis live in `detection/`; full setup, rules, and run steps are in [`docs/cross_site_scripting.md`](../docs/cross_site_scripting.md).
 
+![Scenario 03 XSS alerts in Wazuh Discover](../docs/images/poc_xss_wazuh.png)
+
 ## Workflow
 Red runs the attack and commits sanitized logs → Blue writes the rules → Red re-runs so Blue can confirm the alert fires and tune it → map to MITRE `T1059.007` and document.
 
