@@ -38,11 +38,11 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 
 ### Scenario 3 detection workflow — Wazuh + AWS Athena (SQL)
 
-- **Wazuh (temporary local stack):** manager, indexer, and dashboard run locally in Colima via `simulation/scenario-03-xss/docker-compose.wazuh.yml` for testing XSS telemetry. Wazuh native detections stay XML rules; Wazuh does not execute SQL.
-- **AWS Athena (SQL):** logs are exported to S3 and queried with SQL in Athena. SQL detection queries live in `detection_rules/xss_detection_athena.sql` and are run in Athena, not inside Wazuh.
-- **Wazuh (XML):** equivalent Wazuh rules live in `detection_rules/xss_detection_wazuh.xml`, with the ALB access-log decoder in `detection_rules/alb_accesslog_decoder.xml`. Both are mounted read-only into the manager container.
-- **Local test target:** DVWA runs at `http://localhost:8080`; its Apache access log is shared with the Wazuh manager. Run `make attack` from `simulation/scenario-03-xss/` to send the XSS payloads from `emulation/xss_simple_pentest.rb` (add `ARGS=--artex` to test rule 100201).
-- **Local lifecycle (run from `simulation/scenario-03-xss/`):** `make run` starts the stack, `make status` checks it, `make stop` stops it while keeping data, and `make clean` deletes everything after `YES` confirmation.
+- **Wazuh (temporary local stack):** manager, indexer, and dashboard run locally in Colima via `scenario-03-xss/simulation/docker-compose.wazuh.yml` for testing XSS telemetry. Wazuh native detections stay XML rules; Wazuh does not execute SQL.
+- **AWS Athena (SQL):** logs are exported to S3 and queried with SQL in Athena. SQL detection queries live in `scenario-03-xss/detection/xss_detection_athena.sql` and are run in Athena, not inside Wazuh.
+- **Wazuh (XML):** equivalent Wazuh rules live in `scenario-03-xss/detection/xss_detection_wazuh.xml`, with the ALB access-log decoder in `scenario-03-xss/detection/alb_accesslog_decoder.xml`. Both are mounted read-only into the manager container.
+- **Local test target:** DVWA runs at `http://localhost:8080`; its Apache access log is shared with the Wazuh manager. Run `make attack` from `scenario-03-xss/simulation/` to send the XSS payloads from `scenario-03-xss/attack/xss_simple_pentest.rb` (add `ARGS=--artex` to test rule 100201).
+- **Local lifecycle (run from `scenario-03-xss/simulation/`):** `make run` starts the stack, `make status` checks it, `make stop` stops it while keeping data, and `make clean` deletes everything after `YES` confirmation.
 - **Documentation:** [docs/cross_site_scripting.md](docs/cross_site_scripting.md) — architecture, how to run the lab and attack script, Wazuh Discover queries, detection rules, test results, and troubleshooting.
 
 ---
@@ -81,8 +81,10 @@ purple-team-lab/
 │   ├── attack/                 # Red Team notes & logs
 │   └── detection/              # rules + results
 ├── scenario-02-sqli/           # fai — Splunk / Sentinel
-├── scenario-03-xss/            # ctkqiang — Scenario 3 briefs & notes
-├── simulation/scenario-03-xss/ # ctkqiang — Wazuh + AWS Athena (SQL) lab
+├── scenario-03-xss/            # ctkqiang — Wazuh + AWS Athena (SQL)
+│   ├── attack/                 # XSS payload script + Red Team notes
+│   ├── detection/              # Wazuh XML rules, ALB decoder, Athena SQL
+│   └── simulation/             # Temporary Wazuh + DVWA lab (Makefile, compose)
 ├── scenario-04-broken-access-control/  # Dhevasri + Meeerow — Wazuh
 ├── scenario-05-authentication/ # Renan — Wazuh
 ├── docs/                       # setup guides, MITRE mappings

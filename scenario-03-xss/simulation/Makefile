@@ -1,11 +1,11 @@
 # TEMPORARY Wazuh environment (Scenario 03 - XSS, ctkqiang).
-# Location: simulation/scenario-03-xss/
+# Location: scenario-03-xss/simulation/
 # Manager + indexer + dashboard only. Run `make run` to start, `make clean` to delete.
 
 SIM_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 COMPOSE_FILE ?= $(SIM_DIR)/docker-compose.wazuh.yml
 CERTS_DIR := $(SIM_DIR)/wazuh/config/wazuh_indexer_ssl_certs
-ATTACK_SCRIPT := $(abspath $(SIM_DIR)/../../emulation/xss_simple_pentest.rb)
+ATTACK_SCRIPT := $(abspath $(SIM_DIR)/../attack/xss_simple_pentest.rb)
 DVWA_TARGET ?= http://localhost:8080/vulnerabilities/xss_r/?name=
 ARGS ?=
 

@@ -1,5 +1,5 @@
 # TEMPORARY Wazuh single-node environment for Scenario 03 (XSS) testing.
-# Location: simulation/scenario-03-xss/
+# Location: scenario-03-xss/simulation/
 # Wazuh only: manager + indexer + dashboard.
 # Based on the official wazuh/wazuh-docker v4.14.8 single-node stack.
 name: scenario-03-xss
@@ -48,8 +48,8 @@ services:
       - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.manager.pem:/etc/ssl/filebeat.pem
       - ./wazuh/config/wazuh_indexer_ssl_certs/wazuh.manager-key.pem:/etc/ssl/filebeat.key
       - ./wazuh/config/wazuh_cluster/wazuh_manager.conf:/wazuh-config-mount/etc/ossec.conf
-      - ../../detection_rules/alb_accesslog_decoder.xml:/var/ossec/etc/decoders/alb_accesslog_decoder.xml:ro
-      - ../../detection_rules/xss_detection_wazuh.xml:/var/ossec/etc/rules/xss_detection_wazuh.xml:ro
+      - ../detection/alb_accesslog_decoder.xml:/var/ossec/etc/decoders/alb_accesslog_decoder.xml:ro
+      - ../detection/xss_detection_wazuh.xml:/var/ossec/etc/rules/xss_detection_wazuh.xml:ro
       - dvwa_logs:/dvwa-logs:ro
     depends_on:
       - dvwa

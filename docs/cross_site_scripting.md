@@ -11,7 +11,7 @@
 ## 1. Architecture
 
 ```text
-emulation/xss_simple_pentest.rb
+scenario-03-xss/attack/xss_simple_pentest.rb
         │  HTTP GET /vulnerabilities/xss_r/?name=<payload>
         ▼
 DVWA container (http://localhost:8080)
@@ -27,7 +27,7 @@ Wazuh manager 4.14.8
         ▼
 Wazuh indexer 4.14.8  →  wazuh-alerts-*  →  Wazuh Dashboard Discover (https://localhost:443)
 
-AWS ALB access logs (alb_logs in Athena)  →  detection_rules/xss_detection_athena.sql (Athena SQL)
+AWS ALB access logs (alb_logs in Athena)  →  scenario-03-xss/detection/xss_detection_athena.sql (Athena SQL)
 ```
 
 Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desktop):
@@ -42,22 +42,22 @@ Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desk
 
 | Path | Purpose |
 |---|---|
-| `simulation/scenario-03-xss/docker-compose.wazuh.yml` | Wazuh manager/indexer/dashboard + DVWA + one-shot cert helpers |
-| `simulation/scenario-03-xss/Makefile` | `run`, `attack`, `status`, `shell`, `logs`, `stop`, `clean` |
-| `simulation/scenario-03-xss/wazuh/config/` | Official Wazuh 4.14.8 single-node environment config (including DVWA `localfile`) |
-| `emulation/xss_simple_pentest.rb` | Ruby payload sender / detection health check |
-| `detection_rules/xss_detection_wazuh.xml` | Wazuh rules `100200`, `100201`, `100202` |
-| `detection_rules/alb_accesslog_decoder.xml` | Decoder for raw AWS ALB access logs |
-| `detection_rules/xss_detection_athena.sql` | Athena SQL detection over `alb_logs` (7-day aggregation) |
-| `detection_rules/xss_detection_wazuh_simple.xml` | Earlier simple XML draft (kept for reference, **not mounted**) |
+| `scenario-03-xss/simulation/docker-compose.wazuh.yml` | Wazuh manager/indexer/dashboard + DVWA + one-shot cert helpers |
+| `scenario-03-xss/simulation/Makefile` | `run`, `attack`, `status`, `shell`, `logs`, `stop`, `clean` |
+| `scenario-03-xss/simulation/wazuh/config/` | Official Wazuh 4.14.8 single-node environment config (including DVWA `localfile`) |
+| `scenario-03-xss/attack/xss_simple_pentest.rb` | Ruby payload sender / detection health check |
+| `scenario-03-xss/detection/xss_detection_wazuh.xml` | Wazuh rules `100200`, `100201`, `100202` |
+| `scenario-03-xss/detection/alb_accesslog_decoder.xml` | Decoder for raw AWS ALB access logs |
+| `scenario-03-xss/detection/xss_detection_athena.sql` | Athena SQL detection over `alb_logs` (7-day aggregation) |
+| `scenario-03-xss/detection/xss_detection_wazuh_simple.xml` | Earlier simple XML draft (kept for reference, **not mounted**) |
 | `docs/images/poc_xss_wazuh.png` | PoC screenshot of alerts in Wazuh Discover |
 
 The XML rule, ALB decoder, and manager config are mounted into the manager container:
 
 ```yaml
 # docker-compose.wazuh.yml (wazuh.manager)
-- ../../detection_rules/alb_accesslog_decoder.xml:/var/ossec/etc/decoders/alb_accesslog_decoder.xml:ro
-- ../../detection_rules/xss_detection_wazuh.xml:/var/ossec/etc/rules/xss_detection_wazuh.xml:ro
+- ../detection/alb_accesslog_decoder.xml:/var/ossec/etc/decoders/alb_accesslog_decoder.xml:ro
+- ../detection/xss_detection_wazuh.xml:/var/ossec/etc/rules/xss_detection_wazuh.xml:ro
 - dvwa_logs:/dvwa-logs:ro
 ```
 
@@ -73,12 +73,12 @@ The XML rule, ALB decoder, and manager config are mounted into the manager conta
 
 ## 3. How to run
 
-All commands are run from `simulation/scenario-03-xss/`.
+All commands are run from `scenario-03-xss/simulation/`.
 
 ### 3.1 Start the lab
 
 ```bash
-cd simulation/scenario-03-xss
+cd scenario-03-xss/simulation
 make run
 ```
 
@@ -117,7 +117,7 @@ make attack
 This runs:
 
 ```bash
-ruby ../../emulation/xss_simple_pentest.rb \
+ruby ../attack/xss_simple_pentest.rb \
   --target "http://localhost:8080/vulnerabilities/xss_r/?name="
 ```
 
@@ -147,7 +147,7 @@ make attack DVWA_TARGET='http://localhost:8080/vulnerabilities/xss_r/?name='
 Direct invocation without Make:
 
 ```bash
-ruby emulation/xss_simple_pentest.rb \
+ruby scenario-03-xss/attack/xss_simple_pentest.rb \
   --target 'http://localhost:8080/vulnerabilities/xss_r/?name=' \
   --artex
 ```
@@ -195,7 +195,7 @@ Other Make targets:
 | Target | What it does |
 |---|---|
 | `make run` | Start Colima with required flags + `docker compose up -d` |
-| `make attack [ARGS=...]` | Run `emulation/xss_simple_pentest.rb` against DVWA |
+| `make attack [ARGS=...]` | Run `scenario-03-xss/attack/xss_simple_pentest.rb` against DVWA |
 | `make status` | `colima status`, `docker compose ps`, `wazuh-analysisd -t` |
 | `make shell` | Shell into the Wazuh manager container |
 | `make logs` | Follow Wazuh manager logs (`--tail 50`) |
@@ -206,7 +206,7 @@ Other Make targets:
 
 ## 4. Detection rules
 
-### 4.1 Wazuh XML — `detection_rules/xss_detection_wazuh.xml`
+### 4.1 Wazuh XML — `scenario-03-xss/detection/xss_detection_wazuh.xml`
 
 | Rule | Level | Trigger | SQL equivalent in `xss_detection_athena.sql` |
 |---|---|---|---|
@@ -226,7 +226,7 @@ Pattern branches in rule `100200`:
 
 Note: Wazuh rules are event-based. The 7-day aggregation fields in Athena (`hits`, `unique_payloads`, `status_200`, `first_seen`, `last_seen`) are not replicated one-to-one; Wazuh provides per-event detection plus the same-IP burst rule.
 
-### 4.2 ALB decoder — `detection_rules/alb_accesslog_decoder.xml`
+### 4.2 ALB decoder — `scenario-03-xss/detection/alb_accesslog_decoder.xml`
 
 Wazuh's built-in `web-accesslog` decoder handles Apache/Nginx logs but not raw AWS ALB access log lines. This custom PCRE2 decoder matches ALB entries and extracts:
 
@@ -237,7 +237,7 @@ Wazuh's built-in `web-accesslog` decoder handles Apache/Nginx logs but not raw A
 
 It is marked `<type>web-log</type>` so ALB events also pass through rule `31100`.
 
-### 4.3 AWS Athena SQL — `detection_rules/xss_detection_athena.sql`
+### 4.3 AWS Athena SQL — `scenario-03-xss/detection/xss_detection_athena.sql`
 
 Run this query inside **AWS Athena** against your ALB logs table `alb_logs` (do not run it in Wazuh). It:
 
@@ -251,7 +251,7 @@ Run this query inside **AWS Athena** against your ALB logs table `alb_logs` (do 
 
 ## 5. Test results
 
-Run on **2026-12-14** with `make attack` from `simulation/scenario-03-xss/`:
+Run on **2026-12-14** with `make attack` from `scenario-03-xss/simulation/`:
 
 - Sent **15 XSS-pattern requests** + **5 baseline requests**; all returned `HTTP 302` (DVWA redirect to login).
 - Wazuh alerts added for the 15 XSS requests: **14 × rule `100200`** + **1 × rule `100202`** (the burst rule took precedence on one event).
@@ -271,6 +271,6 @@ Run on **2026-12-14** with `make attack` from `simulation/scenario-03-xss/`:
 | Banner `ERR_CONNECTION_REFUSED` on https://localhost:443 | Wazuh is not running yet. Run `make run`, then `make status`; wait until dashboard is Up. |
 | First `make run` fails generating certs | Ensure internet access to `packages.wazuh.com`; the Makefile retries generating certs when `root-ca-manager.pem` is missing. |
 | No alerts in Discover | Ensure the attack ran after the stack was up, set the time range to include it, select the `wazuh-alerts-*` data view, and check `make attack` output. |
-| `wazuh-logtest` shows rule `31105` instead of `100200` | Confirm `detection_rules/xss_detection_wazuh.xml` is the mounted version (rule `100200` must include `<if_sid>31100</if_sid>`). Recreate manager with `docker compose -f docker-compose.wazuh.yml up -d`. |
-| Ruby script reports `ERROR` for every request | Ensure `require 'cgi'` is present at the top of `emulation/xss_simple_pentest.rb`. |
+| `wazuh-logtest` shows rule `31105` instead of `100200` | Confirm `scenario-03-xss/detection/xss_detection_wazuh.xml` is the mounted version (rule `100200` must include `<if_sid>31100</if_sid>`). Recreate manager with `docker compose -f docker-compose.wazuh.yml up -d`. |
+| Ruby script reports `ERROR` for every request | Ensure `require 'cgi'` is present at the top of `scenario-03-xss/attack/xss_simple_pentest.rb`. |
 | `make clean` asks for confirmation | Type `YES` (uppercase) to proceed; anything else aborts without deleting anything. |

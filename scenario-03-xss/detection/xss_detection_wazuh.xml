@@ -1,5 +1,5 @@
 <!--
-  Wazuh XML equivalent of detection_rules/xss_detection_athena.sql
+  Wazuh XML equivalent of scenario-03-xss/detection/xss_detection_athena.sql
   Works with:
     - AWS ALB access logs (via alb_accesslog_decoder.xml)
     - Apache/DVWA access logs ingested by the built-in web-accesslog decoder
