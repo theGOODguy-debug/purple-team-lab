@@ -1,0 +1,23 @@
+<group name="web,accesslog,xss_custom,">
+
+  <rule id="100230" level="11">
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)(?:&amp;lt;|&amp;#x3c;|&amp;#60;|%26lt%3b|%26%23x3c%3b|%26%2360%3b|%5cu003c|%5cx3c)(?:%20|\+|\s)*(?:/|%2f)?(?:script|svg|img|iframe|body)|string(?:\.|%2e)fromCharCode|\beval(?:\(|%28|%2528)atob|\batob(?:\(|%28|%2528)|\bunescape(?:\(|%28|%2528)|\bdecodeURIComponent(?:\(|%28|%2528)</url>
+    <description>Encoded or obfuscated XSS payload from $(srcip) (HTTP $(id))</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_encoded,</group>
+  </rule>
+
+  <rule id="100231" level="13">
+    <if_sid>100230</if_sid>
+    <regex type="pcre2">(?i)(?:artex-enrich/|norma/)</regex>
+    <description>Encoded or obfuscated XSS with ARTEX/Norma user agent from $(srcip)</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_encoded,artex,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,6 @@
+<decoder name="alb-accesslog">
+  <type>web-log</type>
+  <prematch type="pcre2">^(?:http|https|h2|grpcs|ws|wss)\s+\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}</prematch>
+  <regex type="pcre2">^\S+\s+\S+\s+\S+\s+(\S+):\d+\s+\S+\s+\S+\s+\S+\s+\S+\s+(\d+)\s+\S+\s+\S+\s+\S+\s+"(\S+)\s+(.+?)\s+HTTP/\S+"\s+"([^"]*)"</regex>
+  <order>srcip,id,protocol,url,user_agent</order>
+</decoder>

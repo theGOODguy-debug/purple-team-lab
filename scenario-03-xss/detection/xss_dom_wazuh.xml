@@ -1,0 +1,23 @@
+<group name="web,accesslog,xss_custom,">
+
+  <rule id="100210" level="10">
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)document(?:\.|%2e|%252e)(?:write|writeln|location|URL)\b|\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\beval\b|\bsetTimeout\b|\bsetInterval\b|\bsrcdoc\b|\bpostMessage\b|location(?:\.|%2e|%252e)(?:hash|search|href)\b|data:text/html|vbscript:</url>
+    <description>DOM XSS sink in URL from $(srcip) (HTTP $(id))</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_dom,</group>
+  </rule>
+
+  <rule id="100211" level="13">
+    <if_sid>100210</if_sid>
+    <regex type="pcre2">(?i)(?:artex-enrich/|norma/)</regex>
+    <description>DOM XSS sink with ARTEX/Norma user agent from $(srcip)</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_dom,artex,</group>
+  </rule>
+
+</group>
