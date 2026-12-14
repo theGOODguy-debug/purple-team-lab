@@ -1,6 +1,6 @@
 # Scenario 03 — Cross-Site Scripting (XSS)
 
-- **Owner:** ctkqiang (Blue Team)
+- **Owner:** ctkqiang (Purple Team)
 - **MITRE ATT&CK:** `T1059.007` — Command and Scripting Interpreter: JavaScript
 - **Tools:** Wazuh 4.14.8 (primary: XML rules, active response, Slack IR integration) with matching AWS Athena SQL queries
 - **Target:** DVWA (Damn Vulnerable Web Application) exposed at `http://localhost:8080`
@@ -51,7 +51,7 @@ Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desk
 | `scenario-03-xss/simulation/Makefile` | `run`, `attack`, `status`, `shell`, `logs`, `stop`, `clean` |
 | `scenario-03-xss/simulation/wazuh/config/` | Official Wazuh 4.14.8 single-node environment config (DVWA `localfile`, active response, Slack integration) |
 | `scenario-03-xss/simulation/wazuh/active-response/bin/custom-xss-ir.py` | Active response script: writes XSS incidents to `/var/ossec/logs/xss-ir.jsonl` |
-| `scenario-03-xss/attack/xss_simple_pentest.rb` | Ruby payload sender / detection health check |
+| `scenario-03-xss/attack/xss_simple_pentest.rb` | Ruby payload sender covering base, DOM, encoded, header User-Agent/Referer, and stored endpoint POST cases |
 | `scenario-03-xss/detection/xss_detection_wazuh.xml` | Wazuh rules `100200`, `100201`, `100202` |
 | `scenario-03-xss/detection/alb_accesslog_decoder.xml` | Decoder for raw AWS ALB access logs (`srcip`, `id`, `protocol`, `url`, `user_agent`) |
 | `scenario-03-xss/detection/xss_detection_athena.sql` | Athena SQL detection over `alb_logs` (7-day aggregation) |
@@ -132,20 +132,24 @@ ruby ../attack/xss_simple_pentest.rb \
   --target "http://localhost:8080/vulnerabilities/xss_r/?name="
 ```
 
-The script sends:
+The script sends **31 XSS requests + 5 benign baseline requests**:
 
-- **15 XSS requests** across 5 payload groups:
+- URL payload groups (base rules `100200`/`100201`):
   - `<script>`, `<svg>`, `<img>`, `<iframe>`, `<body>` tags
   - `javascript:` scheme
   - event-handler attributes (`onmouseover=`, `onfocus=`, `onerror=`)
   - `document.cookie` access
   - `alert()` / `prompt()` / `confirm()` calls
+- DOM sinks (rules `100210`/`100211`): `document.write`, `innerHTML`, `location.hash`, `eval(atob(...))`
+- Encoded/obfuscated payloads (rules `100230`/`100231`): HTML entities, numeric entities, `String.fromCharCode`, `eval(atob(...))`, `decodeURIComponent`
+- Header payloads (rules `100220`/`100221`): 3 in `User-Agent`, 3 in `Referer`
+- Stored endpoint (rules `100250`/`100251`): 1 `POST /vulnerabilities/xss_s/`
 - **5 benign baseline requests** (`hello world`, `price < 100 and rating > 4`, `contact@example.com`, `on sale this week`, `script kiddie book review`)
 
 Useful variants:
 
 ```bash
-# Test rule 100201 (ARTEX/Norma User-Agent marker)
+# Test ARTEX/Norma child rules across all XSS cases
 make attack ARGS=--artex
 
 # Send only the 5 baseline (benign) requests to check false positives
@@ -349,11 +353,12 @@ No real webhook is committed to the repository.
 
 Run on **2026-12-14** with `make attack` from `scenario-03-xss/simulation/`:
 
-- Sent **15 XSS-pattern requests** + **5 baseline requests**; all returned `HTTP 302` (DVWA redirect to login).
+- The initial script sent 15 XSS requests + 5 baseline requests; all returned `HTTP 302` (DVWA redirect to login).
 - Wazuh alerts added for the 15 XSS requests: **14 × rule `100200`** + **1 × rule `100202`** (the burst rule took precedence on one event).
 - Baseline requests produced **0** custom alerts.
 - `make attack ARGS=--artex` produced **rule `100201`** alerts.
 - Alerts were confirmed in the indexer (`wazuh-alerts-*`) and in the Wazuh manager's `alerts.json`.
+- The attack script was later expanded to cover DOM, encoded, header, and stored endpoint cases (31 XSS requests total); that expanded flow was not run live after the Colima environment was deleted. The script itself was verified locally against a test HTTP server: 35 GET + 1 POST, header payloads and stored POST captured, 0 request errors.
 
 `wazuh-analysisd -t` passes, and `make status` shows all four containers running.
 

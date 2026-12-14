@@ -1,9 +1,9 @@
 # Scenario 03 — Cross-Site Scripting (XSS) (assignment)
 
-**Status: open assignment.** Brief for both teams.
+**Status:** Wazuh detections and attack coverage implemented ahead of the sanitized logs.
 
 - **Red Team:** AbuGoukh (Kali) — runs the attack and supplies the sanitized logs
-- **Blue Team:** ctkqiang — Wazuh + AWS Athena (SQL)
+- **Purple Team:** ctkqiang — Wazuh + AWS Athena (SQL)
 - **MITRE ATT&CK:** `T1059.007` (Command and Scripting Interpreter: JavaScript)
 - **Target:** DVWA on Ubuntu (training target only)
 
@@ -16,7 +16,7 @@ DVWA's **XSS** modules (reflected and stored) echo user input back into the page
 3. Try an event-handler variant that survives naive filtering (e.g. `<img src=x onerror=alert(1)>`).
 4. **Capture & sanitize logs** — pull the Apache `access.log` / request lines carrying the injected payloads, replace your real source IP with `ATTACKER_IP`, and commit them under `attack/`.
 
-## 🔵 Blue Team task (ctkqiang — Wazuh)
+## 🟣 Purple Team task (ctkqiang — Wazuh)
 Wazuh is the primary detection and response tool for this scenario. Build and tune Wazuh detections ahead of the Red Team's sanitized logs:
 - Match XSS signatures in request parameters and URLs: `<script`, `onerror=`, `onload=`, `javascript:`, `document.cookie`, `alert/prompt/confirm`, URL-encoded, double-encoded, and HTML-entity variants.
 - Cover reflected, DOM, header (User-Agent/Referer), stored-endpoint, and successful (HTTP 200) XSS cases, plus ARTEX/Norma User-Agent markers (`artex-enrich/`, `norma/`) and same-source burst activity.

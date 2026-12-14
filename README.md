@@ -13,7 +13,7 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Kali / Burp | All attacks + ATT&CK mapping |
 | 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 — Brute Force |
 | 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 — SQL Injection |
-| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + AWS Athena (SQL) | Scenario 3 — XSS |
+| 🟣 Purple Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + AWS Athena (SQL) | Scenario 3 — XSS |
 | 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02), [Meeerow](https://github.com/Meeerow) | Wazuh | Scenario 4 — Broken Access Control |
 | 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 — Authentication (Weak Session IDs) |
 
@@ -41,7 +41,7 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 - **Wazuh (temporary local stack):** manager, indexer, and dashboard run locally in Colima via `scenario-03-xss/simulation/docker-compose.wazuh.yml` for testing XSS telemetry. Wazuh native detections stay XML rules; Wazuh does not execute SQL.
 - **AWS Athena (SQL):** logs are exported to S3 and queried with SQL in Athena. SQL detection queries live in `scenario-03-xss/detection/xss_detection_athena.sql` and are run in Athena, not inside Wazuh.
 - **Wazuh (XML):** equivalent Wazuh rules live in `scenario-03-xss/detection/xss_detection_wazuh.xml`, with the ALB access-log decoder in `scenario-03-xss/detection/alb_accesslog_decoder.xml`. Both are mounted read-only into the manager container.
-- **Local test target:** DVWA runs at `http://localhost:8080`; its Apache access log is shared with the Wazuh manager. Run `make attack` from `scenario-03-xss/simulation/` to send the XSS payloads from `scenario-03-xss/attack/xss_simple_pentest.rb` (add `ARGS=--artex` to test rule 100201).
+- **Local test target:** DVWA runs at `http://localhost:8080`; its Apache access log is shared with the Wazuh manager. Run `make attack` from `scenario-03-xss/simulation/` to send 31 XSS requests from `scenario-03-xss/attack/xss_simple_pentest.rb` (base, DOM, encoded, header User-Agent/Referer, stored endpoint POST) plus 5 baseline requests (add `ARGS=--artex` to test the ARTEX/Norma child rules).
 - **Local lifecycle (run from `scenario-03-xss/simulation/`):** `make run` starts the stack, `make status` checks it, `make stop` stops it while keeping data, and `make clean` deletes everything after `YES` confirmation.
 - **Additional XSS scenarios:** `scenario-03-xss/detection/` also includes DOM XSS (100210), header XSS (100220), encoded/obfuscated XSS (100230), HTTP 200 success (100240), and stored XSS endpoint POST (100250) Wazuh rules with matching Athena SQL files. ARTEX/Norma child rules (100201, 100211, 100221, 100231, 100241, 100251) cover every case.
 - **IR response & Slack:** Wazuh active response (`scenario-03-xss/simulation/wazuh/active-response/bin/custom-xss-ir.py`) records XSS incidents to `/var/ossec/logs/xss-ir.jsonl`, and the native Wazuh Slack integration forwards matching alerts to the IR channel (replace the placeholder `hook_url` in `wazuh_manager.conf`).
