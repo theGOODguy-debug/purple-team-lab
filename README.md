@@ -43,6 +43,7 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 - **Wazuh (XML):** equivalent Wazuh rules live in `scenario-03-xss/detection/xss_detection_wazuh.xml`, with the ALB access-log decoder in `scenario-03-xss/detection/alb_accesslog_decoder.xml`. Both are mounted read-only into the manager container.
 - **Local test target:** DVWA runs at `http://localhost:8080`; its Apache access log is shared with the Wazuh manager. Run `make attack` from `scenario-03-xss/simulation/` to send the XSS payloads from `scenario-03-xss/attack/xss_simple_pentest.rb` (add `ARGS=--artex` to test rule 100201).
 - **Local lifecycle (run from `scenario-03-xss/simulation/`):** `make run` starts the stack, `make status` checks it, `make stop` stops it while keeping data, and `make clean` deletes everything after `YES` confirmation.
+- **Additional XSS scenarios:** `scenario-03-xss/detection/` also includes DOM XSS (100210), header XSS (100220), encoded/obfuscated XSS (100230), and HTTP 200 success (100240) Wazuh rules with matching Athena SQL files.
 - **Documentation:** [docs/cross_site_scripting.md](docs/cross_site_scripting.md) — architecture, how to run the lab and attack script, Wazuh Discover queries, detection rules, test results, and troubleshooting.
 
 ![Scenario 03 XSS alerts in Wazuh Discover](docs/images/poc_xss_wazuh.png)

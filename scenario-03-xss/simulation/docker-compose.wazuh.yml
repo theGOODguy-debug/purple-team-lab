@@ -50,6 +50,10 @@ services:
       - ./wazuh/config/wazuh_cluster/wazuh_manager.conf:/wazuh-config-mount/etc/ossec.conf
       - ../detection/alb_accesslog_decoder.xml:/var/ossec/etc/decoders/alb_accesslog_decoder.xml:ro
       - ../detection/xss_detection_wazuh.xml:/var/ossec/etc/rules/xss_detection_wazuh.xml:ro
+      - ../detection/xss_dom_wazuh.xml:/var/ossec/etc/rules/xss_dom_wazuh.xml:ro
+      - ../detection/xss_header_wazuh.xml:/var/ossec/etc/rules/xss_header_wazuh.xml:ro
+      - ../detection/xss_encoded_wazuh.xml:/var/ossec/etc/rules/xss_encoded_wazuh.xml:ro
+      - ../detection/xss_success_wazuh.xml:/var/ossec/etc/rules/xss_success_wazuh.xml:ro
       - dvwa_logs:/dvwa-logs:ro
     depends_on:
       - dvwa

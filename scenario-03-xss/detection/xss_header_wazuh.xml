@@ -1,0 +1,13 @@
+<group name="web,accesslog,xss_custom,">
+
+  <rule id="100220" level="11">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(?:HTTP/\S+\x22\s+\x22[^\x22]*(?:\x3c\s*/?\s*(?:script|svg|img|iframe|body)|javascript\s*:|(?:\s|\x22|\x27|/)on[a-z]{3,}\s*=|document\.cookie|(?:alert|prompt|confirm)\s*[(`]|%3c(?:script|svg|img|iframe|body)|javascript%3a|(?:%20|\+|%2f|%22|%27|%09|%0a)on[a-z]{3,}%3d|document%2ecookie|(?:alert|prompt|confirm)%28)[^\x22]*\x22|HTTP/\S+\x22\s+\d{3}\s+\S+\s+\x22[^\x22]*(?:\x3c\s*/?\s*(?:script|svg|img|iframe|body)|javascript\s*:|(?:\s|\x22|\x27|/)on[a-z]{3,}\s*=|document\.cookie|(?:alert|prompt|confirm)\s*[(`]|%3c(?:script|svg|img|iframe|body)|javascript%3a|(?:%20|\+|%2f|%22|%27|%09|%0a)on[a-z]{3,}%3d|document%2ecookie|(?:alert|prompt|confirm)%28)[^\x22]*\x22|HTTP/\S+\x22\s+\d{3}\s+\S+\s+\x22[^\x22]*\x22\s+\x22[^\x22]*(?:\x3c\s*/?\s*(?:script|svg|img|iframe|body)|javascript\s*:|(?:\s|\x22|\x27|/)on[a-z]{3,}\s*=|document\.cookie|(?:alert|prompt|confirm)\s*[(`]|%3c(?:script|svg|img|iframe|body)|javascript%3a|(?:%20|\+|%2f|%22|%27|%09|%0a)on[a-z]{3,}%3d|document%2ecookie|(?:alert|prompt|confirm)%28)[^\x22]*\x22)</regex>
+    <description>XSS payload in User-Agent or Referer from $(srcip)</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_header,</group>
+  </rule>
+
+</group>

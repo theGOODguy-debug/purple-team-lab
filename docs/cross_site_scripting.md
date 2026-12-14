@@ -50,6 +50,10 @@ Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desk
 | `scenario-03-xss/detection/alb_accesslog_decoder.xml` | Decoder for raw AWS ALB access logs |
 | `scenario-03-xss/detection/xss_detection_athena.sql` | Athena SQL detection over `alb_logs` (7-day aggregation) |
 | `scenario-03-xss/detection/xss_detection_wazuh_simple.xml` | Earlier simple XML draft (kept for reference, **not mounted**) |
+| `scenario-03-xss/detection/xss_dom_{athena.sql,wazuh.xml}` | DOM XSS sink detection (rule `100210`) |
+| `scenario-03-xss/detection/xss_header_{athena.sql,wazuh.xml}` | Header XSS in User-Agent/Referer (rule `100220`) |
+| `scenario-03-xss/detection/xss_encoded_{athena.sql,wazuh.xml}` | HTML-entity/obfuscated XSS (rule `100230`) |
+| `scenario-03-xss/detection/xss_success_{athena.sql,wazuh.xml}` | XSS returning HTTP 200 (rule `100240`) |
 | `docs/images/poc_xss_wazuh.png` | PoC screenshot of alerts in Wazuh Discover |
 
 The XML rule, ALB decoder, and manager config are mounted into the manager container:
@@ -246,6 +250,17 @@ Run this query inside **AWS Athena** against your ALB logs table `alb_logs` (do 
 - applies the XSS regex
 - aggregates per `client_ip`: `hits`, `unique_payloads`, `artex_marker`, `status_200`, `first_seen`, `last_seen`, and a sample payload
 - sorts by `artex_marker` then `unique_payloads`
+
+### 4.4 Additional XSS scenario rules
+
+| Scenario | Wazuh rule | Wazuh XML | Athena SQL |
+|---|---|---|---|
+| DOM XSS sinks in URL (`innerHTML`, `document.write`, `eval`, `srcdoc`, `location.hash`, …) | `100210` | `scenario-03-xss/detection/xss_dom_wazuh.xml` | `scenario-03-xss/detection/xss_dom_athena.sql` |
+| XSS payload in User-Agent or Referer headers | `100220` | `scenario-03-xss/detection/xss_header_wazuh.xml` | `scenario-03-xss/detection/xss_header_athena.sql` |
+| HTML-entity / obfuscated XSS (`&lt;script`, `&#x3c;`, `String.fromCharCode`, `eval(atob(...))`, …) | `100230` | `scenario-03-xss/detection/xss_encoded_wazuh.xml` | `scenario-03-xss/detection/xss_encoded_athena.sql` |
+| XSS attempt that returned HTTP 200 | `100240` | `scenario-03-xss/detection/xss_success_wazuh.xml` | `scenario-03-xss/detection/xss_success_athena.sql` |
+
+All four Wazuh rules are mounted read-only into the manager and join the `xss_attempt` group; `100240` is a child of `100200`. The Athena queries use the same `alb_logs` table and 7-day window as the base query.
 
 ---
 
