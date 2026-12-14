@@ -1,7 +1,7 @@
 # Scenario 04 — Broken Access Control
 
 - **Red Team:** AbuGoukh (Kali — curl + gobuster)
-- **Blue Team:** Dhevasri (Wazuh detections)
+- **Blue Team:** Dhevasri, Meeerow (Wazuh detections)
 - **Target:** DVWA on Ubuntu (training target only)
 
 ## Techniques
