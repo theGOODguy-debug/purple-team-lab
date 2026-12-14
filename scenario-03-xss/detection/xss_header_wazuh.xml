@@ -10,4 +10,14 @@
     <group>xss_attempt,xss_header,</group>
   </rule>
 
+  <rule id="100221" level="13">
+    <if_sid>100220</if_sid>
+    <regex type="pcre2">(?i)(?:artex-enrich/|norma/)</regex>
+    <description>Header XSS with ARTEX/Norma user agent from $(srcip)</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_header,artex,</group>
+  </rule>
+
 </group>

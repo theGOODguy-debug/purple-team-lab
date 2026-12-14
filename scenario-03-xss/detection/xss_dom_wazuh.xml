@@ -10,4 +10,14 @@
     <group>xss_attempt,xss_dom,</group>
   </rule>
 
+  <rule id="100211" level="13">
+    <if_sid>100210</if_sid>
+    <regex type="pcre2">(?i)(?:artex-enrich/|norma/)</regex>
+    <description>DOM XSS sink with ARTEX/Norma user agent from $(srcip)</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_dom,artex,</group>
+  </rule>
+
 </group>

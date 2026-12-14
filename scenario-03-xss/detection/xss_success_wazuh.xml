@@ -10,4 +10,14 @@
     <group>xss_attempt,xss_success,</group>
   </rule>
 
+  <rule id="100241" level="14">
+    <if_sid>100240</if_sid>
+    <regex type="pcre2">(?i)(?:artex-enrich/|norma/)</regex>
+    <description>Successful XSS with ARTEX/Norma user agent from $(srcip)</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_success,artex,</group>
+  </rule>
+
 </group>

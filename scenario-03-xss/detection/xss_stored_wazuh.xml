@@ -1,0 +1,24 @@
+<group name="web,accesslog,xss_custom,">
+
+  <rule id="100250" level="8">
+    <if_sid>31100</if_sid>
+    <protocol>^POST$</protocol>
+    <url type="pcre2">(?i)(?:^|/)vulnerabilities/xss_s(/|\?|$)</url>
+    <description>Stored XSS endpoint POST from $(srcip) (HTTP $(id))</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_stored,</group>
+  </rule>
+
+  <rule id="100251" level="13">
+    <if_sid>100250</if_sid>
+    <regex type="pcre2">(?i)(?:artex-enrich/|norma/)</regex>
+    <description>Stored XSS endpoint POST with ARTEX/Norma user agent from $(srcip)</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>xss_attempt,xss_stored,artex,</group>
+  </rule>
+
+</group>

@@ -2,9 +2,9 @@
 
 - **Owner:** ctkqiang (Blue Team)
 - **MITRE ATT&CK:** `T1059.007` — Command and Scripting Interpreter: JavaScript
-- **Tools:** Wazuh 4.14.8 (XML rules + local lab ingestion) and AWS Athena (SQL detections)
+- **Tools:** Wazuh 4.14.8 (primary: XML rules, active response, Slack IR integration) with matching AWS Athena SQL queries
 - **Target:** DVWA (Damn Vulnerable Web Application) exposed at `http://localhost:8080`
-- **Status:** Tested end-to-end — DVWA Apache logs are ingested by Wazuh and alerts fire in Discover
+- **Status:** Wazuh detections, ARTEX coverage, active response, and Slack IR integration are implemented ahead of the Red Team's sanitized logs; base lab flow was tested end-to-end before cleanup (rules 100210–100251 added afterward, validated statically)
 
 ---
 
@@ -23,12 +23,17 @@ shared Docker volume dvwa_logs:/var/log/apache2
 Wazuh manager 4.14.8
   - logcollector: <log_format>apache</log_format> /dvwa-logs/access.log
   - decoder: web-accesslog (DVWA) + alb-accesslog (ALB logs)
-  - custom rules: 100200 / 100201 / 100202
+  - custom rules: 100200-100251 (base, ARTEX, burst, DOM, header, encoded, HTTP 200, stored)
         ▼
 Wazuh indexer 4.14.8  →  wazuh-alerts-*  →  Wazuh Dashboard Discover (https://localhost:443)
+        │
+        ├── active response custom-xss-ir.py  →  /var/ossec/logs/xss-ir.jsonl
+        └── native Slack integration          →  Slack IR channel (replace hook_url placeholder)
 
-AWS ALB access logs (alb_logs in Athena)  →  scenario-03-xss/detection/xss_detection_athena.sql (Athena SQL)
+AWS ALB access logs (alb_logs in Athena)  →  scenario-03-xss/detection/*_athena.sql (optional offline SQL)
 ```
+
+**Wazuh-only scope:** no Suricata or other NIDS is used in this scenario. Wazuh handles log decoding, detection rules, active response, and Slack notification. The Athena SQL files are matching offline queries for ALB logs exported to S3.
 
 Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desktop):
 
@@ -44,16 +49,18 @@ Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desk
 |---|---|
 | `scenario-03-xss/simulation/docker-compose.wazuh.yml` | Wazuh manager/indexer/dashboard + DVWA + one-shot cert helpers |
 | `scenario-03-xss/simulation/Makefile` | `run`, `attack`, `status`, `shell`, `logs`, `stop`, `clean` |
-| `scenario-03-xss/simulation/wazuh/config/` | Official Wazuh 4.14.8 single-node environment config (including DVWA `localfile`) |
+| `scenario-03-xss/simulation/wazuh/config/` | Official Wazuh 4.14.8 single-node environment config (DVWA `localfile`, active response, Slack integration) |
+| `scenario-03-xss/simulation/wazuh/active-response/bin/custom-xss-ir.py` | Active response script: writes XSS incidents to `/var/ossec/logs/xss-ir.jsonl` |
 | `scenario-03-xss/attack/xss_simple_pentest.rb` | Ruby payload sender / detection health check |
 | `scenario-03-xss/detection/xss_detection_wazuh.xml` | Wazuh rules `100200`, `100201`, `100202` |
-| `scenario-03-xss/detection/alb_accesslog_decoder.xml` | Decoder for raw AWS ALB access logs |
+| `scenario-03-xss/detection/alb_accesslog_decoder.xml` | Decoder for raw AWS ALB access logs (`srcip`, `id`, `protocol`, `url`, `user_agent`) |
 | `scenario-03-xss/detection/xss_detection_athena.sql` | Athena SQL detection over `alb_logs` (7-day aggregation) |
 | `scenario-03-xss/detection/xss_detection_wazuh_simple.xml` | Earlier simple XML draft (kept for reference, **not mounted**) |
-| `scenario-03-xss/detection/xss_dom_{athena.sql,wazuh.xml}` | DOM XSS sink detection (rule `100210`) |
-| `scenario-03-xss/detection/xss_header_{athena.sql,wazuh.xml}` | Header XSS in User-Agent/Referer (rule `100220`) |
-| `scenario-03-xss/detection/xss_encoded_{athena.sql,wazuh.xml}` | HTML-entity/obfuscated XSS (rule `100230`) |
-| `scenario-03-xss/detection/xss_success_{athena.sql,wazuh.xml}` | XSS returning HTTP 200 (rule `100240`) |
+| `scenario-03-xss/detection/xss_dom_{athena.sql,wazuh.xml}` | DOM XSS sink detection (rules `100210`, `100211`) |
+| `scenario-03-xss/detection/xss_header_{athena.sql,wazuh.xml}` | Header XSS in User-Agent/Referer (rules `100220`, `100221`) |
+| `scenario-03-xss/detection/xss_encoded_{athena.sql,wazuh.xml}` | HTML-entity/obfuscated XSS (rules `100230`, `100231`) |
+| `scenario-03-xss/detection/xss_success_{athena.sql,wazuh.xml}` | XSS returning HTTP 200 (rules `100240`, `100241`) |
+| `scenario-03-xss/detection/xss_stored_{athena.sql,wazuh.xml}` | Stored XSS endpoint POST detection (rules `100250`, `100251`) |
 | `docs/images/poc_xss_wazuh.png` | PoC screenshot of alerts in Wazuh Discover |
 
 The XML rule, ALB decoder, and manager config are mounted into the manager container:
@@ -236,6 +243,7 @@ Wazuh's built-in `web-accesslog` decoder handles Apache/Nginx logs but not raw A
 
 - `srcip` ← `client:port`
 - `id` ← `elb_status_code`
+- `protocol` ← HTTP method (`GET`, `POST`, …)
 - `url` ← request URL
 - `user_agent` ← User-Agent string
 
@@ -253,18 +261,91 @@ Run this query inside **AWS Athena** against your ALB logs table `alb_logs` (do 
 
 ### 4.4 Additional XSS scenario rules
 
-| Scenario | Wazuh rule | Wazuh XML | Athena SQL |
+| Scenario | Wazuh rules | Wazuh XML | Athena SQL |
 |---|---|---|---|
-| DOM XSS sinks in URL (`innerHTML`, `document.write`, `eval`, `srcdoc`, `location.hash`, …) | `100210` | `scenario-03-xss/detection/xss_dom_wazuh.xml` | `scenario-03-xss/detection/xss_dom_athena.sql` |
-| XSS payload in User-Agent or Referer headers | `100220` | `scenario-03-xss/detection/xss_header_wazuh.xml` | `scenario-03-xss/detection/xss_header_athena.sql` |
-| HTML-entity / obfuscated XSS (`&lt;script`, `&#x3c;`, `String.fromCharCode`, `eval(atob(...))`, …) | `100230` | `scenario-03-xss/detection/xss_encoded_wazuh.xml` | `scenario-03-xss/detection/xss_encoded_athena.sql` |
-| XSS attempt that returned HTTP 200 | `100240` | `scenario-03-xss/detection/xss_success_wazuh.xml` | `scenario-03-xss/detection/xss_success_athena.sql` |
+| DOM XSS sinks in URL (`innerHTML`, `document.write`, `eval`, `srcdoc`, `location.hash`, …) | `100210`, ARTEX `100211` | `scenario-03-xss/detection/xss_dom_wazuh.xml` | `scenario-03-xss/detection/xss_dom_athena.sql` |
+| XSS payload in User-Agent or Referer headers | `100220`, ARTEX `100221` | `scenario-03-xss/detection/xss_header_wazuh.xml` | `scenario-03-xss/detection/xss_header_athena.sql` |
+| HTML-entity / obfuscated XSS (`&lt;script`, `&#x3c;`, `String.fromCharCode`, `eval(atob(...))`, …) | `100230`, ARTEX `100231` | `scenario-03-xss/detection/xss_encoded_wazuh.xml` | `scenario-03-xss/detection/xss_encoded_athena.sql` |
+| XSS attempt that returned HTTP 200 | `100240`, ARTEX `100241` | `scenario-03-xss/detection/xss_success_wazuh.xml` | `scenario-03-xss/detection/xss_success_athena.sql` |
+| POST to stored XSS endpoint (`/vulnerabilities/xss_s/`) | `100250`, ARTEX `100251` | `scenario-03-xss/detection/xss_stored_wazuh.xml` | `scenario-03-xss/detection/xss_stored_athena.sql` |
 
-All four Wazuh rules are mounted read-only into the manager and join the `xss_attempt` group; `100240` is a child of `100200`. The Athena queries use the same `alb_logs` table and 7-day window as the base query.
+All rules are mounted read-only into the manager and join the `xss_attempt` group so rule `100202` still covers same-source bursts. `100240` and `100250` are `if_sid`/web-log rules as appropriate.
+
+Stored XSS note: Apache and ALB access logs do not record POST bodies. Rule `100250` flags POST submissions to the DVWA stored XSS endpoint, `100251` flags them with an ARTEX/Norma User-Agent, and the URL rules still cover payloads present in the URL or query string. For full request-body or response-body inspection, ship a WAF/body-aware log source to Wazuh.
+
+### 4.5 ARTEX/Norma detection across all cases
+
+| Base rule | ARTEX/Norma child | Level | Wazuh XML |
+|---|---|---|---|
+| `100200` base XSS | `100201` | 12 | `xss_detection_wazuh.xml` |
+| `100210` DOM XSS | `100211` | 13 | `xss_dom_wazuh.xml` |
+| `100220` header XSS | `100221` | 13 | `xss_header_wazuh.xml` |
+| `100230` encoded/obfuscated | `100231` | 13 | `xss_encoded_wazuh.xml` |
+| `100240` HTTP 200 XSS | `100241` | 14 | `xss_success_wazuh.xml` |
+| `100250` stored endpoint POST | `100251` | 13 | `xss_stored_wazuh.xml` |
+
+Every ARTEX child matches `(?i)(?:artex-enrich/|norma/)` on the full log and adds the `artex` group.
 
 ---
 
-## 5. Test results
+## 5. Active response and Slack IR
+
+### 5.1 Active response — `custom-xss-ir.py`
+
+`scenario-03-xss/simulation/wazuh/config/wazuh_cluster/wazuh_manager.conf` defines the command and active response:
+
+```xml
+<command>
+  <name>xss-ir</name>
+  <executable>custom-xss-ir.py</executable>
+  <timeout_allowed>no</timeout_allowed>
+</command>
+
+<active-response>
+  <disabled>no</disabled>
+  <command>xss-ir</command>
+  <location>local</location>
+  <rules_id>100200,100201,100202,100210,100211,100220,100221,100230,100231,100240,100241,100250,100251</rules_id>
+</active-response>
+```
+
+The script is mounted read-only into `/var/ossec/active-response/bin/custom-xss-ir.py`. On matching XSS alerts it:
+
+- appends a JSON line to `/var/ossec/logs/xss-ir.jsonl` with rule ID, level, description, `srcip`, HTTP status, URL, User-Agent, and `full_log`
+- writes an entry to `/var/ossec/logs/active-responses.log`
+
+It is a stateless incident-response logger. It intentionally does not run `firewall-drop` because in the Docker lab the source IP is the Docker gateway (`172.18.0.1`), so blocking it would break lab connectivity instead of the attacker.
+
+### 5.2 Native Wazuh Slack integration
+
+`wazuh_manager.conf` also enables Wazuh's built-in Slack integration for the XSS rule IDs:
+
+```xml
+<integration>
+  <name>slack</name>
+  <hook_url>https://hooks.slack.com/services/REPLACE/ME/TOKEN</hook_url>
+  <rule_id>100200,100201,100202,100210,100211,100220,100221,100230,100231,100240,100241,100250,100251</rule_id>
+  <alert_format>json</alert_format>
+</integration>
+```
+
+To enable real Slack notifications:
+
+1. Create a Slack incoming webhook and replace the placeholder `hook_url` in `scenario-03-xss/simulation/wazuh/config/wazuh_cluster/wazuh_manager.conf`.
+2. Restart the manager:
+
+```bash
+cd scenario-03-xss/simulation
+docker compose -f docker-compose.wazuh.yml restart wazuh.manager
+```
+
+3. Trigger `make attack` or `make attack ARGS=--artex`; matching alerts are posted to the Slack IR channel and written to `/var/ossec/logs/xss-ir.jsonl`.
+
+No real webhook is committed to the repository.
+
+---
+
+## 6. Test results
 
 Run on **2026-12-14** with `make attack` from `scenario-03-xss/simulation/`:
 
@@ -276,9 +357,16 @@ Run on **2026-12-14** with `make attack` from `scenario-03-xss/simulation/`:
 
 `wazuh-analysisd -t` passes, and `make status` shows all four containers running.
 
+Later additions (not live-tested because the Colima environment was deleted):
+
+- Wazuh XML rules `100210`–`100251` are well-formed; new regexes were checked against sample Apache and ALB lines, including negative cases.
+- Athena SQL files (including `xss_stored_athena.sql`) parse with `sqlglot` (`athena` dialect).
+- `custom-xss-ir.py` syntax and JSONL record output were checked locally.
+- Wazuh manager configuration including `<command>`, `<active-response>`, and `<integration>` is included; run `wazuh-analysisd -t` and check `/var/ossec/logs/integrations.log` after `make run` with a real Slack webhook.
+
 ---
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 | Symptom | Fix |
 |---|---|
@@ -288,4 +376,6 @@ Run on **2026-12-14** with `make attack` from `scenario-03-xss/simulation/`:
 | No alerts in Discover | Ensure the attack ran after the stack was up, set the time range to include it, select the `wazuh-alerts-*` data view, and check `make attack` output. |
 | `wazuh-logtest` shows rule `31105` instead of `100200` | Confirm `scenario-03-xss/detection/xss_detection_wazuh.xml` is the mounted version (rule `100200` must include `<if_sid>31100</if_sid>`). Recreate manager with `docker compose -f docker-compose.wazuh.yml up -d`. |
 | Ruby script reports `ERROR` for every request | Ensure `require 'cgi'` is present at the top of `scenario-03-xss/attack/xss_simple_pentest.rb`. |
+| Slack messages do not arrive | Replace the placeholder `hook_url` in `wazuh_manager.conf`, restart the manager, and check `/var/ossec/logs/integrations.log`. |
+| `/var/ossec/logs/xss-ir.jsonl` missing | Confirm the active response script is mounted and executable, then restart the manager and re-run `make attack`. |
 | `make clean` asks for confirmation | Type `YES` (uppercase) to proceed; anything else aborts without deleting anything. |

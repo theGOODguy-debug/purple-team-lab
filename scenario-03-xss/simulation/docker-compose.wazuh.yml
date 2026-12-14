@@ -54,6 +54,8 @@ services:
       - ../detection/xss_header_wazuh.xml:/var/ossec/etc/rules/xss_header_wazuh.xml:ro
       - ../detection/xss_encoded_wazuh.xml:/var/ossec/etc/rules/xss_encoded_wazuh.xml:ro
       - ../detection/xss_success_wazuh.xml:/var/ossec/etc/rules/xss_success_wazuh.xml:ro
+      - ../detection/xss_stored_wazuh.xml:/var/ossec/etc/rules/xss_stored_wazuh.xml:ro
+      - ./wazuh/active-response/bin/custom-xss-ir.py:/var/ossec/active-response/bin/custom-xss-ir.py:ro
       - dvwa_logs:/dvwa-logs:ro
     depends_on:
       - dvwa
