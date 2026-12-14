@@ -13,7 +13,7 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Kali / Burp | All attacks + ATT&CK mapping |
 | 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 — Brute Force |
 | 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 — SQL Injection |
-| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + AWS Athena (SQL) | Scenario 3 — XSS |
+| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + Suricata | Scenario 3 — XSS |
 | 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02), [Meeerow](https://github.com/Meeerow) | Wazuh | Scenario 4 — Broken Access Control |
 | 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 — Authentication (Weak Session IDs) |
 
@@ -36,15 +36,6 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 - **Detection:** each Blue Team member ingests the target's logs into their own SIEM
 - **Network:** isolated host-only; logs reach remote partners over an encrypted VPN (Tailscale)
 
-### Scenario 3 detection workflow — Wazuh + AWS Athena (SQL)
-
-- **Wazuh (temporary local stack):** manager, indexer, and dashboard run locally in Colima via `simulation/scenario-03-xss/docker-compose.wazuh.yml` for testing XSS telemetry. Wazuh native detections stay XML rules; Wazuh does not execute SQL.
-- **AWS Athena (SQL):** logs are exported to S3 and queried with SQL in Athena. SQL detection queries live in `detection_rules/xss_detection_athena.sql` and are run in Athena, not inside Wazuh.
-- **Wazuh (XML):** equivalent Wazuh rules live in `detection_rules/xss_detection_wazuh.xml`, with the ALB access-log decoder in `detection_rules/alb_accesslog_decoder.xml`. Both are mounted read-only into the manager container.
-- **Local test target:** DVWA runs at `http://localhost:8080`; its Apache access log is shared with the Wazuh manager. Run `make attack` from `simulation/scenario-03-xss/` to send the XSS payloads from `emulation/xss_simple_pentest.rb` (add `ARGS=--artex` to test rule 100201).
-- **Local lifecycle (run from `simulation/scenario-03-xss/`):** `make run` starts the stack, `make status` checks it, `make stop` stops it while keeping data, and `make clean` deletes everything after `YES` confirmation.
-- **Documentation:** [docs/cross_site_scripting.md](docs/cross_site_scripting.md) — architecture, how to run the lab and attack script, Wazuh Discover queries, detection rules, test results, and troubleshooting.
-
 ---
 
 ## 🗺️ Scenario Roadmap
@@ -55,7 +46,7 @@ Each scenario: Red executes the attack, the owner builds & tunes the detection i
 |---|----------|--------------|-------|------|--------|
 | 1 | Login Brute Force | `T1110` | akrmrdnnn | Wazuh + Snort | 🟢 Active |
 | 2 | SQL Injection | `T1190` | fai | Splunk / Sentinel | 🟢 Active |
-| 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | Wazuh + AWS Athena (SQL) | 🟢 Active |
+| 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | Wazuh + Suricata | 🟢 Active |
 | 4 | Broken Access Control (path traversal + forced browsing) | `T1190` + `T1595.003` | Dhevasri, Meeerow | Wazuh | 🟢 Active |
 | 5 | Authentication — Weak Session IDs (session prediction / hijack) | `T1539` + `T1550.004` | Renan | Wazuh | 🟢 Active |
 | 6 | CSRF | *no clean mapping* | *open* | — | ⚪ Planned |
@@ -81,12 +72,10 @@ purple-team-lab/
 │   ├── attack/                 # Red Team notes & logs
 │   └── detection/              # rules + results
 ├── scenario-02-sqli/           # fai — Splunk / Sentinel
-├── scenario-03-xss/            # ctkqiang — Scenario 3 briefs & notes
-├── simulation/scenario-03-xss/ # ctkqiang — Wazuh + AWS Athena (SQL) lab
+├── scenario-03-xss/            # ctkqiang — Wazuh + Suricata
 ├── scenario-04-broken-access-control/  # Dhevasri + Meeerow — Wazuh
-├── scenario-05-authentication/ # Renan — Wazuh
+├── scenario-05-authentication/ # Weak Session IDs — owner open
 ├── docs/                       # setup guides, MITRE mappings
-│   └── cross_site_scripting.md # Scenario 3 XSS lab + detection guide
 └── README.md
 ```
 
