@@ -61,6 +61,7 @@ Everything runs locally on Apple Silicon (arm64) with **Colima** (no Docker Desk
 | `scenario-03-xss/detection/xss_encoded_{athena.sql,wazuh.xml}` | HTML-entity/obfuscated XSS (rules `100230`, `100231`) |
 | `scenario-03-xss/detection/xss_success_{athena.sql,wazuh.xml}` | XSS returning HTTP 200 (rules `100240`, `100241`) |
 | `scenario-03-xss/detection/xss_stored_{athena.sql,wazuh.xml}` | Stored XSS endpoint POST detection (rules `100250`, `100251`) |
+| `scenario-03-xss/TEST_REPORT.md` | Backtest results for Wazuh rules, attack script, active response, and Athena SQL |
 | `docs/images/poc_xss_wazuh.png` | PoC screenshot of alerts in Wazuh Discover |
 
 The XML rule, ALB decoder, and manager config are mounted into the manager container:
@@ -288,7 +289,7 @@ Stored XSS note: Apache and ALB access logs do not record POST bodies. Rule `100
 | `100240` HTTP 200 XSS | `100241` | 14 | `xss_success_wazuh.xml` |
 | `100250` stored endpoint POST | `100251` | 13 | `xss_stored_wazuh.xml` |
 
-Every ARTEX child matches `(?i)(?:artex-enrich/|norma/)` on the full log and adds the `artex` group.
+Every ARTEX child matches `(?i)(?:artex-enrich/|norma/)` on the full log and adds the `artex` group. Rule `100201` excludes HTTP 200 (`<id type="pcre2">^(?!200$)\d{3}$</id>`) so successful ARTEX XSS alerts fire `100241` instead of being shadowed, and `100250` listens to both `31100` and `31108` parents so simple stored-endpoint POST URLs are not ignored.
 
 ---
 
@@ -362,12 +363,18 @@ Run on **2026-12-14** with `make attack` from `scenario-03-xss/simulation/`:
 
 `wazuh-analysisd -t` passes, and `make status` shows all four containers running.
 
-Later additions (not live-tested because the Colima environment was deleted):
+### Backtest results (2026-12-15)
 
-- Wazuh XML rules `100210`–`100251` are well-formed; new regexes were checked against sample Apache and ALB lines, including negative cases.
-- Athena SQL files (including `xss_stored_athena.sql`) parse with `sqlglot` (`athena` dialect).
-- `custom-xss-ir.py` syntax and JSONL record output were checked locally.
-- Wazuh manager configuration including `<command>`, `<active-response>`, and `<integration>` is included; run `wazuh-analysisd -t` and check `/var/ossec/logs/integrations.log` after `make run` with a real Slack webhook.
+The full stack was rebuilt and tested again; see [`scenario-03-xss/TEST_REPORT.md`](../scenario-03-xss/TEST_REPORT.md) for details.
+
+- Wazuh rule matrix: **40/40** `wazuh-logtest` cases passed across rules `100200`–`100251`, including ARTEX/Norma and negative baseline cases.
+- `make attack`: 31 XSS requests produced **31 custom alerts** (one per request); 5 baseline requests produced **0** custom alerts.
+- `make attack ARGS=--artex`: 31 XSS requests produced **31 custom alerts** across ARTEX child rules; baseline **0**.
+- Active response: **62** incidents recorded in `/var/ossec/logs/xss-ir.jsonl` across both runs.
+- Indexer: **62** custom alerts queryable in `wazuh-alerts-*`.
+- Athena SQL: 6/6 parsed with `sqlglot`; regex simulation **38/38** passed (not run against live AWS Athena).
+- Bugs found and fixed during backtesting: stored rule `100250` was shadowed by `31108`; ARTEX success rule `100241` was shadowed by `100201`. Both fixes are in the rule files and covered by retests.
+- Slack integration was enabled and invoked, but real Slack delivery was not tested because `hook_url` is still the placeholder.
 
 ---
 

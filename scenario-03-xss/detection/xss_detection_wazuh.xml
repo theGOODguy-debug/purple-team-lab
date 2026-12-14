@@ -12,6 +12,7 @@
 
   <rule id="100201" level="12">
     <if_sid>100200</if_sid>
+    <id type="pcre2">^(?!200$)\d{3}$</id>
     <regex type="pcre2">(?i)(?:artex-enrich/|norma/)</regex>
     <description>XSS attempt with ARTEX/Norma user agent from $(srcip)</description>
     <mitre>
