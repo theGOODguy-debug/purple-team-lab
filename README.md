@@ -11,11 +11,13 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | Role | Member | Tool | Owns |
 |------|--------|------|------|
 | 🔴 Red Team | [AbuGoukh](https://github.com/theGOODguy-debug) | Kali / Burp | All attacks + ATT&CK mapping |
-| 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 |
-| 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 |
-| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + AWS Athena (SQL) | Scenario 3 |
+| 🔵 Blue Team | akrmrdnnn | Wazuh + Snort | Scenario 1 — Brute Force |
+| 🔵 Blue Team | [fai](https://github.com/hausswdoubles) | Splunk / Sentinel | Scenario 2 — SQL Injection |
+| 🔵 Blue Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh + AWS Athena (SQL) | Scenario 3 — XSS |
+| 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02), [Meeerow](https://github.com/Meeerow) | Wazuh | Scenario 4 — Broken Access Control |
+| 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 — Authentication (Weak Session IDs) |
 
-*More Blue Team partners joining — scenarios 4–7 open.*
+*More Blue Team partners joining — scenarios 6–7 open.*
 
 ---
 
@@ -54,8 +56,8 @@ Each scenario: Red executes the attack, the owner builds & tunes the detection i
 | 1 | Login Brute Force | `T1110` | akrmrdnnn | Wazuh + Snort | 🟢 Active |
 | 2 | SQL Injection | `T1190` | fai | Splunk / Sentinel | 🟢 Active |
 | 3 | Cross-Site Scripting (XSS) | `T1059.007` | ctkqiang | Wazuh + AWS Athena (SQL) | 🟢 Active |
-| 4 | Broken Access Control / IDOR | `T1068` | *open* | — | ⚪ Planned |
-| 5 | Authentication Bypass | `T1078` | *open* | — | ⚪ Planned |
+| 4 | Broken Access Control (path traversal + forced browsing) | `T1190` + `T1595.003` | Dhevasri, Meeerow | Wazuh | 🟢 Active |
+| 5 | Authentication — Weak Session IDs (session prediction / hijack) | `T1539` + `T1550.004` | Renan | Wazuh | 🟢 Active |
 | 6 | CSRF | *no clean mapping* | *open* | — | ⚪ Planned |
 | 7 | SSRF | `T1190` + internal | *open* | — | ⚪ Planned |
 
@@ -79,7 +81,10 @@ purple-team-lab/
 │   ├── attack/                 # Red Team notes & logs
 │   └── detection/              # rules + results
 ├── scenario-02-sqli/           # fai — Splunk / Sentinel
-├── simulation/scenario-03-xss/ # ctkqiang — Wazuh + AWS Athena (SQL)
+├── scenario-03-xss/            # ctkqiang — Scenario 3 briefs & notes
+├── simulation/scenario-03-xss/ # ctkqiang — Wazuh + AWS Athena (SQL) lab
+├── scenario-04-broken-access-control/  # Dhevasri + Meeerow — Wazuh
+├── scenario-05-authentication/ # Renan — Wazuh
 ├── docs/                       # setup guides, MITRE mappings
 │   └── cross_site_scripting.md # Scenario 3 XSS lab + detection guide
 └── README.md
