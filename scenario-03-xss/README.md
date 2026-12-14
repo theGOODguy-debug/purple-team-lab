@@ -27,6 +27,6 @@ Wazuh is the primary detection and response tool for this scenario. Build and tu
 ![Scenario 03 XSS alerts in Wazuh Discover](../docs/images/poc_xss_wazuh.png)
 
 ## Workflow
-Red runs the attack and commits sanitized logs → Blue writes the rules → Red re-runs so Blue can confirm the alert fires and tune it → map to MITRE `T1059.007` and document.
+Red runs the attack and commits sanitized logs → Purple writes the rules → Red re-runs so Purple can confirm the alert fires and tune it → map to MITRE `T1059.007` and document.
 
 See `Scenario-3-XSS-Detection.pdf` for the existing detection write-up. All IPs are placeholders — training targets only.
