@@ -1,0 +1,17 @@
+
+<group name="dvwa,authentication,scenario05,">
+
+  <rule id="100400" level="3">
+    <if_sid>31108</if_sid>
+    <url type="pcre2">^/dvwa/vulnerabilities/weak_id/?$</url>
+    <description>DVWA: Weak session ID endpoint accessed</description>
+  </rule>
+
+  <rule id="100401" level="10" frequency="11" timeframe="30">
+    <if_matched_sid>100400</if_matched_sid>
+    <same_srcip />
+    <description>DVWA: Possible session token harvesting from $(srcip)</description>
+    <group>session_token_harvesting,</group>
+  </rule>
+
+</group>
