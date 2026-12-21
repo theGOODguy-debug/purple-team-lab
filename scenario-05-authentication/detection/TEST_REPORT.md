@@ -93,12 +93,30 @@ cookie theft or session hijacking.
 
 ## 7. Evidence
 
-The following evidence will be included in the evidence
-directory:
+Three sanitized screenshots were published to document
+the controlled Wazuh detection validation.
 
-- Evidence 01 — Wazuh rule validation.
-- Evidence 02 — Wazuh Threat Hunting results.
-- Evidence 03 — Correlated high-severity alert.
+| Evidence | Description |
+|---|---|
+| [01 - Token Harvesting Alert](evidence/01-token-harvesting-alert.webp) | Rule 100401, Level 10 alert |
+| [02 - Alert Details](evidence/02-alert-details.webp) | Apache access log and event details |
+| [03 - Event Correlation](evidence/03-event-correlation.webp) | 12 indexed alerts in Wazuh Threat Hunting |
+
+### Evidence Summary
+
+The controlled replay generated:
+
+- 11 alerts from rule 100400 (Level 3).
+- 1 correlated alert from rule 100401 (Level 10).
+- 12 indexed alerts in total.
+
+The evidence confirms successful detection of suspicious
+repeated requests to the DVWA Weak Session IDs endpoint.
+
+The screenshots do not demonstrate successful session
+hijacking or provide visual evidence of Wazuh Logtest.
+
+Session reuse detection remains a future objective.
 
 ## 8. Detection Limitations
 
