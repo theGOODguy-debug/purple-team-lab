@@ -1,0 +1,49 @@
+
+<group name="dvwa,web,ssrf,scenario07,">
+
+  <!-- Base: fetch parameter (page=/url=/dest=/uri=/host=) targets an
+       internal / loopback address. if_sid 31108 = web access log event. -->
+  <rule id="100700" level="6">
+    <if_sid>31108</if_sid>
+    <url type="pcre2">(?i)[?&amp;](page|url|uri|dest|host|feed|callback|next|proxy|u)=\S*?(127\.0\.0\.1|localhost|0\.0\.0\.0|127\.1|%5b?::1%5d?|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)</url>
+    <description>SSRF: fetch parameter targets internal/loopback address ($(url))</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1046</id>
+    </mitre>
+  </rule>
+
+  <!-- Cloud metadata access — high severity (possible IAM credential theft). -->
+  <rule id="100701" level="13">
+    <if_sid>31108</if_sid>
+    <url type="pcre2">(?i)(169\.254\.169\.254|metadata\.google\.internal|2852039166)(/|%2f|&amp;|$)</url>
+    <description>SSRF: cloud instance metadata access attempt (possible IAM credential theft) ($(url))</description>
+    <mitre>
+      <id>T1552.005</id>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <!-- Obfuscated internal/metadata address (decimal/hex/octal/@-authority). -->
+  <rule id="100702" level="8">
+    <if_sid>31108</if_sid>
+    <url type="pcre2">(?i)[?&amp;](page|url|uri|dest|host|u)=\S*?(2130706433|0x7f|0177\.|@127\.|@169\.254|@10\.|@192\.168)</url>
+    <description>SSRF: obfuscated/encoded internal address ($(url))</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <!-- Correlation: many internal-target fetches from one source = SSRF scanning. -->
+  <rule id="100703" level="12" frequency="8" timeframe="60">
+    <if_matched_sid>100700</if_matched_sid>
+    <same_srcip />
+    <description>SSRF internal port/host scanning from $(srcip)</description>
+    <group>ssrf_scanning,</group>
+    <mitre>
+      <id>T1046</id>
+      <id>T1090.001</id>
+    </mitre>
+  </rule>
+
+</group>

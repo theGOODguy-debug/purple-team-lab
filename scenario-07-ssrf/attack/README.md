@@ -1,0 +1,8 @@
+# Attack — Red Team notes & logs
+
+- `run-attack.sh` — the methodology guide (authenticate + set low → fetch via the File Inclusion `page=` parameter → four SSRF classes: basic/outbound, internal-service, cloud metadata, blind/OOB). Placeholders only; set `TARGET_IP` (and optionally `ATTACKER_HOST` / `OOB_DOMAIN`) and run only against your own isolated DVWA.
+- **Sanitized logs:** `sample-access-sanitized.log` — Apache `access.log` excerpt. One outbound canary fetch, an internal/loopback sweep (incl. decimal/`127.1`/`[::1]` bypasses), the cloud-metadata reads, and the blind/OOB + redirect-bypass requests. Real source IP shown as `ATTACKER_IP`; internal IPs are illustrative constants, not live infrastructure. No real IPs, hostnames, tokens, or credentials.
+
+> **Evidence provenance:** `sample-access-sanitized.log` is now **real captured evidence** — logged from a live local DVWA (Apache 2.4 + PHP 8.4 + MariaDB, bound to `127.0.0.1` only) on 2026-12-25, then sanitized (attacker source IP → `ATTACKER_IP`; the DVWA host's own SSRF-induced loopback fetches → `DVWA_HOST`; install path genericised). It includes the Apache `error.log` excerpt and the out-of-band listener hit that prove the server actually performed the fetches. Only loopback services and the (unreachable) link-local metadata IP were fired live; RFC1918/real-LAN payloads were deliberately not sent (see `run-attack.sh`).
+
+> Note for the Blue Team: the strongest signal is the **server's outbound** connection to `169.254.169.254` / internal ranges (host firewall / auditd / egress deny-log), since it is hard to evade with URL obfuscation. The access-log `page=` signal is the companion "request in" detection. See `../detection/README.md`.
