@@ -16,8 +16,9 @@ Each web attack gets a matching, tested detection — built in an isolated lab a
 | 🟣 Purple Team | [ctkqiang](https://github.com/ctkqiang) | Wazuh (SIEM) + Athena (SQL analysis) | Scenario 3 — XSS |
 | 🔵 Blue Team | [Dhevasri](https://github.com/Dheva02), [Meeerow](https://github.com/Meeerow) | Wazuh | Scenario 4 — Broken Access Control |
 | 🔵 Blue Team | [Renan](https://github.com/ti-renan-security) | Wazuh | Scenario 5 — Authentication (Weak Session IDs) |
+| 🔵 Blue Team | [Neye](https://github.com/neye96) | Wazuh | Scenario 7 — SSRF |
 
-*More Blue and Purple Team partners joining — scenarios 6–7 open.*
+*More Blue and Purple Team partners joining — scenario 6 open.*
 
 ---
 
@@ -50,7 +51,7 @@ Each scenario: Red executes the attack, the owner builds & tunes the detection i
 | 4 | Broken Access Control (path traversal + forced browsing) | `T1190` + `T1595.003` | Dhevasri, Meeerow | Wazuh | 🟢 Active |
 | 5 | Authentication — Weak Session IDs (session prediction / hijack) | `T1539` + `T1550.004` | Renan | Wazuh | 🟢 Active |
 | 6 | CSRF | *no clean mapping* | *open* | — | ⚪ Planned |
-| 7 | SSRF | `T1190` + internal | *open* | — | ⚪ Planned |
+| 7 | SSRF | `T1190` + internal | Neye | Wazuh | ⚪ Planned |
 
 ---
 
